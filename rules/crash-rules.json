@@ -15,7 +15,7 @@
    },
    "fix": {
     "en": "Install each missing mod in a version for the same Minecraft and loader (Modrinth or CurseForge), or remove the mod that needs it.",
-    "ko": "빠진 모드를 같은 Minecraft 버전·로더용으로 설치하거나(Modrinth, CurseForge), 그 모드를 필요로 하는 모드를 빼세요."
+    "ko": "빠진 모드를 같은 마인크래프트 버전·로더용으로 설치하거나(Modrinth, CurseForge), 그 모드를 필요로 하는 모드를 빼세요."
    },
    "item": {
     "en": "{1} needs {5} ({4})",
@@ -38,7 +38,7 @@
    },
    "fix": {
     "en": "Update or downgrade the named mod to the version shown, or use a build of the first mod made for what you have. When the dependency is minecraft, the mod is made for another Minecraft version.",
-    "ko": "표시된 버전으로 그 모드를 올리거나 내리세요. 또는 지금 버전에 맞는 첫 모드의 빌드를 쓰세요. 의존 대상이 minecraft면 다른 Minecraft 버전용 모드예요."
+    "ko": "표시된 버전으로 그 모드를 올리거나 내리세요. 또는 지금 버전에 맞는 첫 모드의 빌드를 쓰세요. 의존 대상이 minecraft면 다른 마인크래프트 버전용 모드예요."
    },
    "item": {
     "en": "{1} needs {5} {4}, found {6}",
@@ -106,7 +106,7 @@
    },
    "fix": {
     "en": "Install the requested mod in a version inside the expected range, for the same Minecraft version and loader.",
-    "ko": "요청된 모드를 기대 범위 안의 버전으로, 같은 Minecraft 버전·로더용으로 설치하세요."
+    "ko": "요청된 모드를 기대 범위 안의 버전으로, 같은 마인크래프트 버전·로더용으로 설치하세요."
    },
    "item": {
     "en": "{2} needs {1} {3} (found {4})",
@@ -129,7 +129,7 @@
    },
    "fix": {
     "en": "Install the missing mod for the same Minecraft version and NeoForge.",
-    "ko": "빠진 모드를 같은 Minecraft 버전과 NeoForge용으로 설치하세요."
+    "ko": "빠진 모드를 같은 마인크래프트 버전과 NeoForge용으로 설치하세요."
    },
    "item": {
     "en": "{1} needs {2} {3}",
@@ -175,7 +175,7 @@
    },
    "fix": {
     "en": "Keep the newest jar for your Minecraft version and delete the others.",
-    "ko": "Minecraft 버전에 맞는 가장 새 jar만 남기고 나머지는 지우세요."
+    "ko": "마인크래프트 버전에 맞는 가장 새 jar만 남기고 나머지는 지우세요."
    },
    "item": {
     "en": "{1}: {2}",
@@ -265,7 +265,7 @@
    },
    "fix": {
     "en": "Download the mod again from its official page, for your Minecraft version.",
-    "ko": "공식 페이지에서 Minecraft 버전에 맞는 파일을 다시 받으세요."
+    "ko": "공식 페이지에서 마인크래프트 버전에 맞는 파일을 다시 받으세요."
    },
    "item": {
     "en": "{1}",
@@ -310,7 +310,7 @@
    },
    "fix": {
     "en": "Check the mod's required libraries and that it is made for your Minecraft and loader version.",
-    "ko": "모드에 필요한 라이브러리와, Minecraft·로더 버전이 맞는지 확인하세요."
+    "ko": "모드에 필요한 라이브러리와, 마인크래프트·로더 버전이 맞는지 확인하세요."
    },
    "item": {
     "en": "{1}",
@@ -375,7 +375,7 @@
    },
    "explain": {
     "en": "The mod tried to change a game class and the change did not fit. Usually a build for another Minecraft version, or another mod changed the same code.",
-    "ko": "모드가 게임 클래스를 바꾸려 했는데 맞지 않았어요. 대개 다른 Minecraft 버전용이거나, 다른 모드가 같은 코드를 바꿨어요."
+    "ko": "모드가 게임 클래스를 바꾸려 했는데 맞지 않았어요. 대개 다른 마인크래프트 버전용이거나, 다른 모드가 같은 코드를 바꿨어요."
    },
    "fix": {
     "en": "Update the named mod. If that does not help, remove mods that change the same feature one by one.",
@@ -402,7 +402,7 @@
    },
    "fix": {
     "en": "Update the mod named here; check that it matches your Minecraft version.",
-    "ko": "여기 표시된 모드를 업데이트하고 Minecraft 버전이 맞는지 확인하세요."
+    "ko": "여기 표시된 모드를 업데이트하고 마인크래프트 버전이 맞는지 확인하세요."
    },
    "item": {
     "en": "{3} {1}:{2}",
@@ -491,7 +491,7 @@
    },
    "fix": {
     "en": "Install Java {need} or newer (for example Eclipse Temurin) and select it in your launcher. Minecraft 1.20.5 and newer need Java 21.",
-    "ko": "Java {need} 이상(예: Eclipse Temurin)을 설치하고 런처에서 선택하세요. Minecraft 1.20.5 이상은 Java 21이 필요해요."
+    "ko": "Java {need} 이상(예: Eclipse Temurin)을 설치하고 런처에서 선택하세요. 마인크래프트 1.20.5 이상은 Java 21이 필요해요."
    },
    "max": 8
   },
@@ -559,7 +559,7 @@
    },
    "explain": {
     "en": "A mod was built against a different version of Minecraft, the loader, or a library mod.",
-    "ko": "모드가 다른 버전의 Minecraft·로더·라이브러리 모드에 맞춰 만들어졌어요."
+    "ko": "모드가 다른 버전의 마인크래프트·로더·라이브러리 모드에 맞춰 만들어졌어요."
    },
    "fix": {
     "en": "Update the mod in the suspects list and the library that owns this method so their versions match.",
@@ -581,7 +581,7 @@
    },
    "explain": {
     "en": "A mod was built against a different version of Minecraft or a library mod.",
-    "ko": "모드가 다른 버전의 Minecraft나 라이브러리 모드에 맞춰 만들어졌어요."
+    "ko": "모드가 다른 버전의 마인크래프트나 라이브러리 모드에 맞춰 만들어졌어요."
    },
    "fix": {
     "en": "Update the mod in the suspects list and its libraries.",
@@ -669,7 +669,7 @@
    },
    "explain": {
     "en": "Minecraft could not start OpenGL. The graphics driver is missing, old, or the game is using the wrong GPU.",
-    "ko": "Minecraft가 OpenGL을 시작하지 못했어요. 그래픽 드라이버가 없거나 오래됐거나, 다른 GPU로 실행되고 있어요."
+    "ko": "마인크래프트가 OpenGL을 시작하지 못했어요. 그래픽 드라이버가 없거나 오래됐거나, 다른 GPU로 실행되고 있어요."
    },
    "fix": {
     "en": "Install the latest driver from NVIDIA, AMD or Intel's site (not Windows Update), and on laptops make Java use the dedicated GPU.",
