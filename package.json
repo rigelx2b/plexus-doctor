@@ -1,0 +1,16 @@
+{
+  "name": "plexus-doctor",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Minecraft mod conflict checker and crash log reader that runs in the browser.",
+  "license": "MIT",
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "test": "cargo test -p doctor-core && node --test web/tests/*.test.mjs",
+    "deploy": "bash scripts/build.sh && npx wrangler pages deploy dist --project-name plexus-doctor"
+  },
+  "devDependencies": {
+    "binaryen": "^132.0.0"
+  },
+  "type": "module"
+}

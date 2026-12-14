@@ -1,0 +1,21 @@
+{
+  "_comment": "What Plexus Mod Loader runs, per Minecraft version. Source: the public support table on plexusmc.net (\"What runs today\") and docs/COMPATIBILITY.md in the Plexus repository. yes = supported, limited = runs with limitations, no = not supported. Update this file when Plexus adds a version.",
+  "site": "https://plexusmc.net",
+  "download": "https://plexusmc.net/download/",
+  "compatibility": "https://plexusmc.net/docs/reference/compatibility/",
+  "errorCodes": "https://plexusmc.net/docs/reference/error-codes/",
+  "minecraft": {
+    "26.3":    { "fabric": "yes", "quilt": "yes",     "forge": "yes", "neoforge": "yes" },
+    "26.2":    { "fabric": "yes", "quilt": "yes",     "forge": "yes", "neoforge": "yes" },
+    "26.1.2":  { "fabric": "yes", "quilt": "yes",     "forge": "yes", "neoforge": "yes" },
+    "26.1.1":  { "fabric": "yes", "quilt": "yes",     "forge": "yes", "neoforge": "yes" },
+    "26.1":    { "fabric": "yes", "quilt": "yes",     "forge": "yes", "neoforge": "yes" },
+    "1.21.11": { "fabric": "yes", "quilt": "limited", "forge": "yes", "neoforge": "yes" },
+    "1.21.1":  { "fabric": "yes", "quilt": "limited", "forge": "yes", "neoforge": "yes" },
+    "1.20.4":  { "fabric": "yes", "quilt": "limited", "forge": "yes", "neoforge": "yes" },
+    "1.20.1":  { "fabric": "yes", "quilt": "limited", "forge": "yes", "neoforge": "no" }
+  },
+  "fabricWithForge": "yes",
+  "fabricWithNeoForge": "yes",
+  "forgeWithNeoForge": "no"
+}

@@ -1,0 +1,1147 @@
+{
+ "_comment": "Crash log rules. Each pattern is a Rust regex run over the whole log; {N} in the texts is capture N, {need}/{have} are computed for java-too-old. 'mod' names the capture that holds the responsible mod id. 'classHints' names the mod a missing class belongs to.",
+ "rules": [
+  {
+   "id": "fabric-missing-dep",
+   "severity": "error",
+   "pattern": "Mod '([^'\\n]+)' \\(([\\w.\\-]+)\\) (\\S+) requires (.+?) of ([\\w.\\-]+), which is missing!",
+   "title": {
+    "en": "A mod needs another mod that is not installed",
+    "ko": "필요한 모드가 설치되어 있지 않아요"
+   },
+   "explain": {
+    "en": "Fabric stopped before the game started because a required mod is missing.",
+    "ko": "필요한 모드가 없어서 Fabric이 게임을 시작하기 전에 멈췄어요."
+   },
+   "fix": {
+    "en": "Install each missing mod in a version for the same Minecraft and loader (Modrinth or CurseForge), or remove the mod that needs it.",
+    "ko": "빠진 모드를 같은 Minecraft 버전·로더용으로 설치하거나(Modrinth, CurseForge), 그 모드를 필요로 하는 모드를 빼세요."
+   },
+   "item": {
+    "en": "{1} needs {5} ({4})",
+    "ko": "{1}에 {5}가 필요해요 ({4})"
+   },
+   "mod": 2,
+   "max": 8
+  },
+  {
+   "id": "fabric-wrong-version",
+   "severity": "error",
+   "pattern": "Mod '([^'\\n]+)' \\(([\\w.\\-]+)\\) (\\S+) requires (.+?) of ([\\w.\\-]+), but only the wrong version is present: ([^\\s!]+)!",
+   "title": {
+    "en": "A mod needs a different version of another mod",
+    "ko": "다른 버전이 필요한 모드가 있어요"
+   },
+   "explain": {
+    "en": "Fabric found the required mod, but not in a version this mod accepts.",
+    "ko": "필요한 모드는 있지만 이 모드가 받아들이는 버전이 아니에요."
+   },
+   "fix": {
+    "en": "Update or downgrade the named mod to the version shown, or use a build of the first mod made for what you have. When the dependency is minecraft, the mod is made for another Minecraft version.",
+    "ko": "표시된 버전으로 그 모드를 올리거나 내리세요. 또는 지금 버전에 맞는 첫 모드의 빌드를 쓰세요. 의존 대상이 minecraft면 다른 Minecraft 버전용 모드예요."
+   },
+   "item": {
+    "en": "{1} needs {5} {4}, found {6}",
+    "ko": "{1}에 {5} {4}이(가) 필요한데 {6}이(가) 있어요"
+   },
+   "mod": 2,
+   "max": 8
+  },
+  {
+   "id": "fabric-incompatible",
+   "severity": "error",
+   "pattern": "Mod '([^'\\n]+)' \\(([\\w.\\-]+)\\) (\\S+) is incompatible with (.+?) of ([\\w.\\-]+), but a matching version is present: ([^\\s!]+)!",
+   "title": {
+    "en": "Two mods say they don't work together",
+    "ko": "같이 못 쓴다고 표시된 모드가 있어요"
+   },
+   "explain": {
+    "en": "One mod declares that it breaks with another mod you have installed.",
+    "ko": "한 모드가 지금 설치된 다른 모드와 같이 쓸 수 없다고 적어 두었어요."
+   },
+   "fix": {
+    "en": "Remove one of the two mods, or use versions that no longer conflict.",
+    "ko": "둘 중 하나를 빼거나, 서로 충돌하지 않는 버전을 쓰세요."
+   },
+   "item": {
+    "en": "{1} is incompatible with {5} {6}",
+    "ko": "{1}과(와) {5} {6}은(는) 같이 못 써요"
+   },
+   "mod": 2,
+   "max": 8
+  },
+  {
+   "id": "fabric-solution",
+   "severity": "info",
+   "pattern": "(?m)^\\s*-\\s*(Install [^\\n]+|Replace mod [^\\n]+|Remove mod [^\\n]+)$",
+   "title": {
+    "en": "Fabric's suggested fix",
+    "ko": "Fabric이 제안한 해결 방법"
+   },
+   "explain": {
+    "en": "Fabric worked out these steps for this exact set of mods.",
+    "ko": "Fabric이 지금 모드 조합을 보고 계산한 방법이에요."
+   },
+   "fix": {
+    "en": "Follow the steps in order, then start the game again.",
+    "ko": "순서대로 따라 한 뒤 다시 켜 보세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "max": 8
+  },
+  {
+   "id": "forge-missing-dep",
+   "severity": "error",
+   "pattern": "Mod ID: '([^']+)', Requested by: '([^']+)', Expected range: '([^']*)', Actual version: '([^']*)'",
+   "title": {
+    "en": "A mod needs another mod that is missing or the wrong version",
+    "ko": "필요한 모드가 없거나 버전이 맞지 않아요"
+   },
+   "explain": {
+    "en": "Forge (or NeoForge) stopped loading because a mandatory dependency is not satisfied. [MISSING] means it is not installed.",
+    "ko": "필수 의존성이 맞지 않아 Forge(또는 NeoForge)가 로딩을 멈췄어요. [MISSING]은 설치되지 않았다는 뜻이에요."
+   },
+   "fix": {
+    "en": "Install the requested mod in a version inside the expected range, for the same Minecraft version and loader.",
+    "ko": "요청된 모드를 기대 범위 안의 버전으로, 같은 Minecraft 버전·로더용으로 설치하세요."
+   },
+   "item": {
+    "en": "{2} needs {1} {3} (found {4})",
+    "ko": "{2}에 {1} {3}이(가) 필요해요 (현재 {4})"
+   },
+   "mod": 2,
+   "max": 8
+  },
+  {
+   "id": "neoforge-missing-dep",
+   "severity": "error",
+   "pattern": "Mod ([\\w.\\-]+) requires ([\\w.\\-]+) ([^\\n]+)\\n[^\\n]*Currently, ([\\w.\\-]+) is not installed",
+   "title": {
+    "en": "A mod needs another mod that is not installed",
+    "ko": "필요한 모드가 설치되어 있지 않아요"
+   },
+   "explain": {
+    "en": "NeoForge stopped loading because a required mod is missing.",
+    "ko": "필요한 모드가 없어서 NeoForge가 로딩을 멈췄어요."
+   },
+   "fix": {
+    "en": "Install the missing mod for the same Minecraft version and NeoForge.",
+    "ko": "빠진 모드를 같은 Minecraft 버전과 NeoForge용으로 설치하세요."
+   },
+   "item": {
+    "en": "{1} needs {2} {3}",
+    "ko": "{1}에 {2} {3}이(가) 필요해요"
+   },
+   "mod": 1,
+   "max": 8
+  },
+  {
+   "id": "neoforge-wrong-dep",
+   "severity": "error",
+   "pattern": "Mod ([\\w.\\-]+) (?:requires|only supports) ([\\w.\\-]+) ([^\\n]+)\\n[^\\n]*Currently, ([\\w.\\-]+) is ([^\\n]+)",
+   "title": {
+    "en": "A mod needs a different version of another mod",
+    "ko": "다른 버전이 필요한 모드가 있어요"
+   },
+   "explain": {
+    "en": "NeoForge found the mod but not in a version this mod accepts.",
+    "ko": "필요한 모드는 있지만 받아들이는 버전이 아니에요."
+   },
+   "fix": {
+    "en": "Change the version of the second mod to the range shown.",
+    "ko": "두 번째 모드를 표시된 범위의 버전으로 바꾸세요."
+   },
+   "item": {
+    "en": "{1} needs {2} {3} (now {5})",
+    "ko": "{1}에 {2} {3}이(가) 필요해요 (현재 {5})"
+   },
+   "mod": 1,
+   "max": 8
+  },
+  {
+   "id": "forge-duplicate",
+   "severity": "error",
+   "pattern": "Mod ID: '([^']+)' from mod files: ([^\\n]+)",
+   "title": {
+    "en": "The same mod is installed twice",
+    "ko": "같은 모드가 두 번 들어 있어요"
+   },
+   "explain": {
+    "en": "Two or more jars contain the same mod.",
+    "ko": "같은 모드가 든 jar가 둘 이상이에요."
+   },
+   "fix": {
+    "en": "Keep the newest jar for your Minecraft version and delete the others.",
+    "ko": "Minecraft 버전에 맞는 가장 새 jar만 남기고 나머지는 지우세요."
+   },
+   "item": {
+    "en": "{1}: {2}",
+    "ko": "{1}: {2}"
+   },
+   "mod": 1,
+   "max": 8
+  },
+  {
+   "id": "fabric-duplicate",
+   "severity": "error",
+   "pattern": "(?i)duplicate mods?[^\\n]*\\n(?:[^\\n]*\\n){0,3}?[^\\n]*Mod ID[ :]+'?([\\w.\\-]+)'?",
+   "title": {
+    "en": "The same mod is installed twice",
+    "ko": "같은 모드가 두 번 들어 있어요"
+   },
+   "explain": {
+    "en": "The loader found the same mod id in more than one jar.",
+    "ko": "로더가 같은 모드 id를 여러 jar에서 찾았어요."
+   },
+   "fix": {
+    "en": "Keep one jar of that mod (the newest for your version) and delete the rest.",
+    "ko": "그 모드의 jar를 하나만(버전에 맞는 최신) 남기고 나머지는 지우세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "mod": 1,
+   "max": 8
+  },
+  {
+   "id": "fabric-mod-on-forge",
+   "severity": "error",
+   "pattern": "(?i)Mod file ([^\\n]+?\\.jar) is missing mods\\.toml file|([^\\s/\\\\]+\\.jar)[^\\n]{0,60}is a Fabric mod",
+   "title": {
+    "en": "A Fabric mod is in a Forge or NeoForge game",
+    "ko": "Forge·NeoForge 게임에 Fabric 모드가 들어 있어요"
+   },
+   "explain": {
+    "en": "Forge and NeoForge cannot read Fabric mods, so they skip or reject them.",
+    "ko": "Forge와 NeoForge는 Fabric 모드를 읽지 못해서 건너뛰거나 거부해요."
+   },
+   "fix": {
+    "en": "Download the Forge or NeoForge build of the mod. To run Fabric and Forge or NeoForge mods together, use Plexus Mod Loader.",
+    "ko": "그 모드의 Forge·NeoForge 빌드를 받으세요. Fabric 모드와 Forge·NeoForge 모드를 함께 쓰려면 Plexus Mod Loader를 쓰세요."
+   },
+   "item": {
+    "en": "{1}{2}",
+    "ko": "{1}{2}"
+   },
+   "max": 8
+  },
+  {
+   "id": "not-valid-mod-file",
+   "severity": "error",
+   "pattern": "File ([^\\n]+?\\.jar) is not a valid mod file",
+   "title": {
+    "en": "A file in mods is not a mod this loader can read",
+    "ko": "mods 폴더에 이 로더가 읽을 수 없는 파일이 있어요"
+   },
+   "explain": {
+    "en": "The loader could not find its metadata in the file. It may be for another loader, a library, or damaged.",
+    "ko": "파일에서 로더용 정보를 찾지 못했어요. 다른 로더용이거나 라이브러리이거나 깨진 파일일 수 있어요."
+   },
+   "fix": {
+    "en": "Check what the file is; put Fabric/Quilt mods in a Fabric game and Forge/NeoForge mods in a Forge/NeoForge game, or use Plexus Mod Loader for both.",
+    "ko": "파일이 무엇인지 확인하세요. Fabric·Quilt 모드는 Fabric 게임에, Forge·NeoForge 모드는 Forge·NeoForge 게임에 넣거나, 둘 다 쓰려면 Plexus Mod Loader를 쓰세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "max": 8
+  },
+  {
+   "id": "missing-license",
+   "severity": "error",
+   "pattern": "Missing License Information in file ([^\\n]+)",
+   "title": {
+    "en": "A mod file is missing required license information",
+    "ko": "모드 파일에 필요한 라이선스 정보가 없어요"
+   },
+   "explain": {
+    "en": "Forge refuses mods whose mods.toml has no license field. The file is broken or made for a much older Forge.",
+    "ko": "Forge는 mods.toml에 license가 없는 모드를 거부해요. 파일이 잘못 만들어졌거나 아주 예전 Forge용이에요."
+   },
+   "fix": {
+    "en": "Download the mod again from its official page, for your Minecraft version.",
+    "ko": "공식 페이지에서 Minecraft 버전에 맞는 파일을 다시 받으세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "max": 8
+  },
+  {
+   "id": "fabric-entrypoint",
+   "severity": "error",
+   "pattern": "Could not execute entrypoint stage '(\\w+)' due to errors, provided by '([\\w.\\-]+)'",
+   "title": {
+    "en": "A mod crashed while starting",
+    "ko": "모드가 시작하다가 튕겼어요"
+   },
+   "explain": {
+    "en": "Fabric names the mod whose startup code threw an error. The root cause below says why.",
+    "ko": "시작 코드에서 오류를 낸 모드를 Fabric이 알려 줬어요. 아래 근본 원인에 이유가 있어요."
+   },
+   "fix": {
+    "en": "Update that mod and its dependencies. If it still crashes, remove it and report the log to its author.",
+    "ko": "그 모드와 의존 모드를 업데이트하세요. 그래도 튕기면 빼고, 로그를 모드 제작자에게 알려 주세요."
+   },
+   "item": {
+    "en": "{2} (stage {1})",
+    "ko": "{2} (단계 {1})"
+   },
+   "mod": 2,
+   "max": 8
+  },
+  {
+   "id": "forge-mod-instance",
+   "severity": "error",
+   "pattern": "Failed to create mod instance\\. ModID: ([\\w.\\-]+)",
+   "title": {
+    "en": "A mod crashed while starting",
+    "ko": "모드가 시작하다가 튕겼어요"
+   },
+   "explain": {
+    "en": "The loader could not create the mod's main class. Usually a missing library or a build for another version.",
+    "ko": "모드의 메인 클래스를 만들지 못했어요. 대개 라이브러리가 빠졌거나 다른 버전용 빌드예요."
+   },
+   "fix": {
+    "en": "Check the mod's required libraries and that it is made for your Minecraft and loader version.",
+    "ko": "모드에 필요한 라이브러리와, Minecraft·로더 버전이 맞는지 확인하세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "mod": 1,
+   "max": 8
+  },
+  {
+   "id": "forge-caught-from",
+   "severity": "error",
+   "pattern": "Caught exception from ([^\\n(]+?) \\(([\\w.\\-]+)\\)",
+   "title": {
+    "en": "A mod threw an error during loading",
+    "ko": "모드가 로딩 중에 오류를 냈어요"
+   },
+   "explain": {
+    "en": "Forge caught an error coming from this mod during a loading stage.",
+    "ko": "Forge가 로딩 단계에서 이 모드가 낸 오류를 잡았어요."
+   },
+   "fix": {
+    "en": "Update the mod; if it persists, remove it and report the log to its author.",
+    "ko": "모드를 업데이트하고, 계속되면 빼고 로그를 제작자에게 알려 주세요."
+   },
+   "item": {
+    "en": "{1} ({2})",
+    "ko": "{1} ({2})"
+   },
+   "mod": 2,
+   "max": 8
+  },
+  {
+   "id": "neoforge-failed-mod",
+   "severity": "error",
+   "pattern": "Mod ([\\w.\\-]+) has failed to load correctly",
+   "title": {
+    "en": "A mod failed to load",
+    "ko": "모드 로딩에 실패했어요"
+   },
+   "explain": {
+    "en": "NeoForge reports that this mod did not finish loading.",
+    "ko": "NeoForge가 이 모드가 로딩을 끝내지 못했다고 알려요."
+   },
+   "fix": {
+    "en": "Look at the root cause below, update the mod, or remove it to test.",
+    "ko": "아래 근본 원인을 보고 모드를 업데이트하거나, 빼고 시험해 보세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "mod": 1,
+   "max": 8
+  },
+  {
+   "id": "mixin-apply",
+   "severity": "error",
+   "pattern": "Mixin apply for mod ([\\w.\\-]+) failed ([\\w.\\-]+\\.json):([\\w.$]+)",
+   "title": {
+    "en": "A mod's game patch (Mixin) failed",
+    "ko": "모드의 게임 패치(Mixin)가 실패했어요"
+   },
+   "explain": {
+    "en": "The mod tried to change a game class and the change did not fit. Usually a build for another Minecraft version, or another mod changed the same code.",
+    "ko": "모드가 게임 클래스를 바꾸려 했는데 맞지 않았어요. 대개 다른 Minecraft 버전용이거나, 다른 모드가 같은 코드를 바꿨어요."
+   },
+   "fix": {
+    "en": "Update the named mod. If that does not help, remove mods that change the same feature one by one.",
+    "ko": "표시된 모드를 업데이트하세요. 안 되면 같은 기능을 바꾸는 모드를 하나씩 빼 보세요."
+   },
+   "item": {
+    "en": "{1}: {2}:{3}",
+    "ko": "{1}: {2}:{3}"
+   },
+   "mod": 1,
+   "max": 8
+  },
+  {
+   "id": "mixin-injection",
+   "severity": "error",
+   "pattern": "(?:Critical injection failure|InvalidInjectionException|InjectionError|failed injection check)[^\\n]*?([\\w.\\-]+\\.json):([\\w.$]+)(?: from mod ([\\w.\\-]+))?",
+   "title": {
+    "en": "A mod's game patch (Mixin) could not find its target",
+    "ko": "모드의 게임 패치(Mixin)가 대상을 찾지 못했어요"
+   },
+   "explain": {
+    "en": "The method this Mixin patches is missing or already changed, usually because the mod is for another version or another mod changed it first.",
+    "ko": "이 Mixin이 고치려는 메서드가 없거나 이미 바뀌었어요. 대개 다른 버전용 모드이거나 다른 모드가 먼저 바꿨기 때문이에요."
+   },
+   "fix": {
+    "en": "Update the mod named here; check that it matches your Minecraft version.",
+    "ko": "여기 표시된 모드를 업데이트하고 Minecraft 버전이 맞는지 확인하세요."
+   },
+   "item": {
+    "en": "{3} {1}:{2}",
+    "ko": "{3} {1}:{2}"
+   },
+   "mod": 3,
+   "max": 8
+  },
+  {
+   "id": "mixin-redirect-conflict",
+   "severity": "error",
+   "pattern": "@Redirect conflict\\. Skipping ([\\w.\\-]+\\.json):([\\w.$]+)->@Redirect::([^\\s(]+)[^\\n]*?already redirected by ([\\w.\\-]+\\.json):([\\w.$]+)->@Redirect::([^\\s(]+)",
+   "title": {
+    "en": "Two mods replace the same call",
+    "ko": "두 모드가 같은 호출을 바꿨어요"
+   },
+   "explain": {
+    "en": "Two Mixins redirect the same method call. Only one can win; the other mod's feature stops working or crashes.",
+    "ko": "두 Mixin이 같은 메서드 호출을 바꿔요. 하나만 적용되어서 다른 모드 기능이 멈추거나 튕겨요."
+   },
+   "fix": {
+    "en": "Remove one of the two mods, or look for versions that say they are compatible with each other.",
+    "ko": "둘 중 하나를 빼거나, 서로 호환된다고 적힌 버전을 찾으세요."
+   },
+   "item": {
+    "en": "{1} vs {4}",
+    "ko": "{1} 대 {4}"
+   },
+   "max": 8
+  },
+  {
+   "id": "mixin-target-missing",
+   "severity": "warning",
+   "pattern": "Mixin target ([\\w.$/]+) was not found ([\\w.\\-]+\\.json):([\\w.$]+)",
+   "title": {
+    "en": "A mod patches a class that does not exist",
+    "ko": "모드가 없는 클래스를 고치려 해요"
+   },
+   "explain": {
+    "en": "Often harmless (an optional integration), but if the game crashes it means the mod is for another version.",
+    "ko": "선택 기능이라 괜찮은 경우가 많지만, 게임이 튕긴다면 다른 버전용 모드라는 뜻이에요."
+   },
+   "fix": {
+    "en": "If the game crashes, update the mod that owns this config.",
+    "ko": "게임이 튕긴다면 이 설정을 가진 모드를 업데이트하세요."
+   },
+   "item": {
+    "en": "{2}: {1}",
+    "ko": "{2}: {1}"
+   },
+   "max": 5
+  },
+  {
+   "id": "mixin-generic",
+   "severity": "error",
+   "pattern": "(?:MixinApplyError|MixinTransformerError|InvalidMixinException|MixinPrepareError)[^\\n]*?([\\w.\\-]+\\.json)(?::([\\w.$]+))?",
+   "title": {
+    "en": "A mod's game patch (Mixin) failed",
+    "ko": "모드의 게임 패치(Mixin)가 실패했어요"
+   },
+   "explain": {
+    "en": "The Mixin config named here belongs to the mod that failed.",
+    "ko": "여기 표시된 Mixin 설정의 주인이 실패한 모드예요."
+   },
+   "fix": {
+    "en": "Update that mod or remove it to test.",
+    "ko": "그 모드를 업데이트하거나 빼고 시험해 보세요."
+   },
+   "item": {
+    "en": "{1} {2}",
+    "ko": "{1} {2}"
+   },
+   "max": 8
+  },
+  {
+   "id": "java-too-old",
+   "severity": "error",
+   "pattern": "has been compiled by a more recent version of the Java Runtime \\(class file version (\\d+)\\.\\d+\\), this version of the Java Runtime only recognizes class file versions up to (\\d+)\\.\\d+",
+   "title": {
+    "en": "Your Java is too old",
+    "ko": "Java 버전이 너무 낮아요"
+   },
+   "explain": {
+    "en": "Something needs Java {need}, but the game runs on Java {have}.",
+    "ko": "Java {need}이(가) 필요한데 게임이 Java {have}에서 실행되고 있어요."
+   },
+   "fix": {
+    "en": "Install Java {need} or newer (for example Eclipse Temurin) and select it in your launcher. Minecraft 1.20.5 and newer need Java 21.",
+    "ko": "Java {need} 이상(예: Eclipse Temurin)을 설치하고 런처에서 선택하세요. Minecraft 1.20.5 이상은 Java 21이 필요해요."
+   },
+   "max": 8
+  },
+  {
+   "id": "java-version-required",
+   "severity": "error",
+   "pattern": "(?i)(?:requires|needs) Java (\\d+)(?: or (?:newer|later|above))?",
+   "title": {
+    "en": "A different Java version is required",
+    "ko": "다른 Java 버전이 필요해요"
+   },
+   "explain": {
+    "en": "The log says Java {1} is required.",
+    "ko": "로그에 Java {1}이(가) 필요하다고 나와요."
+   },
+   "fix": {
+    "en": "Install Java {1} and choose it in your launcher's Java settings.",
+    "ko": "Java {1}을(를) 설치하고 런처의 Java 설정에서 고르세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "out-of-memory",
+   "severity": "error",
+   "pattern": "java\\.lang\\.OutOfMemoryError: ?([^\\n]*)",
+   "title": {
+    "en": "The game ran out of memory",
+    "ko": "메모리가 부족했어요"
+   },
+   "explain": {
+    "en": "Java ran out of memory ({1}).",
+    "ko": "Java 메모리가 부족했어요 ({1})."
+   },
+   "fix": {
+    "en": "Give the game more memory in your launcher (for big modpacks 6–8 GB), close other programs, or remove heavy mods. Do not give more than about half of your PC's RAM.",
+    "ko": "런처에서 메모리를 더 주세요(큰 모드팩은 6~8GB). 다른 프로그램을 끄거나 무거운 모드를 빼세요. PC 메모리의 절반 넘게 주지는 마세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "cannot-reserve-heap",
+   "severity": "error",
+   "pattern": "Could not reserve enough space for (\\d+)KB object heap",
+   "title": {
+    "en": "Java could not get the memory you asked for",
+    "ko": "Java가 요청한 메모리를 받지 못했어요"
+   },
+   "explain": {
+    "en": "The memory setting is larger than Java can use; this often means 32-bit Java.",
+    "ko": "설정한 메모리가 Java가 쓸 수 있는 양보다 커요. 32비트 Java일 때 자주 생겨요."
+   },
+   "fix": {
+    "en": "Install 64-bit Java, or lower the memory setting (-Xmx).",
+    "ko": "64비트 Java를 설치하거나 메모리 설정(-Xmx)을 낮추세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "no-such-method",
+   "severity": "error",
+   "pattern": "java\\.lang\\.NoSuchMethodError: '?([^'\\n]+)'?",
+   "title": {
+    "en": "A mod calls a method that does not exist",
+    "ko": "모드가 없는 메서드를 불러요"
+   },
+   "explain": {
+    "en": "A mod was built against a different version of Minecraft, the loader, or a library mod.",
+    "ko": "모드가 다른 버전의 Minecraft·로더·라이브러리 모드에 맞춰 만들어졌어요."
+   },
+   "fix": {
+    "en": "Update the mod in the suspects list and the library that owns this method so their versions match.",
+    "ko": "의심 목록의 모드와 이 메서드를 가진 라이브러리를 서로 맞는 버전으로 업데이트하세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "max": 3
+  },
+  {
+   "id": "no-such-field",
+   "severity": "error",
+   "pattern": "java\\.lang\\.NoSuchFieldError: ([^\\n]+)",
+   "title": {
+    "en": "A mod uses a field that does not exist",
+    "ko": "모드가 없는 필드를 써요"
+   },
+   "explain": {
+    "en": "A mod was built against a different version of Minecraft or a library mod.",
+    "ko": "모드가 다른 버전의 Minecraft나 라이브러리 모드에 맞춰 만들어졌어요."
+   },
+   "fix": {
+    "en": "Update the mod in the suspects list and its libraries.",
+    "ko": "의심 목록의 모드와 라이브러리를 업데이트하세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "max": 3
+  },
+  {
+   "id": "class-not-found",
+   "severity": "error",
+   "pattern": "(?:ClassNotFoundException|NoClassDefFoundError):? ([\\w.$/]+)",
+   "title": {
+    "en": "A class is missing",
+    "ko": "클래스를 찾을 수 없어요"
+   },
+   "explain": {
+    "en": "Code that a mod needs is not there: usually a missing library mod, or a mod for another loader or version.",
+    "ko": "모드에 필요한 코드가 없어요. 대개 라이브러리 모드가 빠졌거나, 다른 로더·버전용 모드예요."
+   },
+   "fix": {
+    "en": "Install the library shown, or replace the mod with the build for your loader and version.",
+    "ko": "표시된 라이브러리를 설치하거나, 모드를 지금 로더·버전용 빌드로 바꾸세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "max": 5
+  },
+  {
+   "id": "wrong-side",
+   "severity": "error",
+   "pattern": "(?:Attempted to load class ([\\w/.$]+) for invalid dist DEDICATED_SERVER|Cannot load class ([\\w/.$]+) in environment type SERVER)",
+   "title": {
+    "en": "A client-only mod is on the server",
+    "ko": "서버에 클라이언트 전용 모드가 있어요"
+   },
+   "explain": {
+    "en": "A mod tried to use client code (graphics, screens) on a dedicated server.",
+    "ko": "모드가 전용 서버에서 클라이언트 코드(그래픽, 화면)를 쓰려고 했어요."
+   },
+   "fix": {
+    "en": "Remove client-only mods (minimaps, shaders, HUD, sound or zoom mods) from the server's mods folder; they stay on players' PCs.",
+    "ko": "클라이언트 전용 모드(미니맵, 셰이더, HUD, 소리·줌 모드)는 서버 mods 폴더에서 빼세요. 플레이어 PC에는 그대로 둬요."
+   },
+   "item": {
+    "en": "{1}{2}",
+    "ko": "{1}{2}"
+   },
+   "max": 8
+  },
+  {
+   "id": "corrupt-jar",
+   "severity": "error",
+   "pattern": "(?i)(zip END header not found|invalid LOC header|invalid CEN header|ZipException: [^\\n]+|error in opening zip file|Zip file is empty)",
+   "title": {
+    "en": "A jar file is damaged",
+    "ko": "jar 파일이 손상됐어요"
+   },
+   "explain": {
+    "en": "A file in mods (or the game files) is not a complete zip, usually a broken download.",
+    "ko": "mods 폴더(또는 게임 파일)의 파일이 온전한 zip이 아니에요. 대개 다운로드가 끊겼어요."
+   },
+   "fix": {
+    "en": "Find the file named near this line in the log and download it again. Drop your mods folder on the 'Check mods' tab to find it.",
+    "ko": "로그에서 이 줄 근처의 파일 이름을 찾아 다시 받으세요. '모드 검사' 탭에 mods 폴더를 넣으면 찾을 수 있어요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "max": 3
+  },
+  {
+   "id": "gpu-driver-pixel-format",
+   "severity": "error",
+   "pattern": "(?i)Pixel format not accelerated|WGL: The driver does not appear to support OpenGL|GLFW error 6554[23]|Failed to create (?:the )?OpenGL context|OpenGL 3\\.2 is required|Couldn't set pixel format",
+   "title": {
+    "en": "Graphics driver problem",
+    "ko": "그래픽 드라이버 문제예요"
+   },
+   "explain": {
+    "en": "Minecraft could not start OpenGL. The graphics driver is missing, old, or the game is using the wrong GPU.",
+    "ko": "Minecraft가 OpenGL을 시작하지 못했어요. 그래픽 드라이버가 없거나 오래됐거나, 다른 GPU로 실행되고 있어요."
+   },
+   "fix": {
+    "en": "Install the latest driver from NVIDIA, AMD or Intel's site (not Windows Update), and on laptops make Java use the dedicated GPU.",
+    "ko": "NVIDIA·AMD·Intel 공식 사이트에서 최신 드라이버를 설치하세요(Windows 업데이트 말고). 노트북이면 Java가 외장 GPU를 쓰게 설정하세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "gpu-driver-native",
+   "severity": "error",
+   "pattern": "(?i)\\b(atio6axx|atioglxx|amdxc64|ig\\d+icd\\d+|igxelpicd64|nvoglv\\d+|libnvidia-glcore)(?:\\.dll|\\.so)",
+   "title": {
+    "en": "The graphics driver crashed",
+    "ko": "그래픽 드라이버가 튕겼어요"
+   },
+   "explain": {
+    "en": "The crash happened inside the graphics driver ({1}).",
+    "ko": "그래픽 드라이버({1}) 안에서 튕겼어요."
+   },
+   "fix": {
+    "en": "Update or reinstall the graphics driver. If it keeps happening, remove shader or rendering mods one at a time.",
+    "ko": "그래픽 드라이버를 업데이트하거나 다시 설치하세요. 계속되면 셰이더·렌더링 모드를 하나씩 빼 보세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "native-access-violation",
+   "severity": "warning",
+   "pattern": "EXCEPTION_ACCESS_VIOLATION|Exit Code: -1073741819",
+   "title": {
+    "en": "Java crashed in native code",
+    "ko": "Java가 네이티브 코드에서 튕겼어요"
+   },
+   "explain": {
+    "en": "The game process crashed outside Java (driver, overlay, or a native library).",
+    "ko": "게임 프로세스가 Java 밖(드라이버, 오버레이, 네이티브 라이브러리)에서 튕겼어요."
+   },
+   "fix": {
+    "en": "Update graphics drivers, turn off overlays (Discord, GeForce, MSI Afterburner), and look for a hs_err_pid file next to the game.",
+    "ko": "그래픽 드라이버를 업데이트하고, 오버레이(Discord, GeForce, MSI Afterburner)를 끄고, 게임 폴더의 hs_err_pid 파일을 확인하세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "texture-atlas",
+   "severity": "error",
+   "pattern": "Unable to fit: ([^\\n]+?) - size: ([^\\n]+?)(?: - Maybe try a lower resolution resourcepack\\?|$)",
+   "title": {
+    "en": "Textures do not fit in your GPU's atlas",
+    "ko": "텍스처가 GPU 아틀라스에 다 안 들어가요"
+   },
+   "explain": {
+    "en": "Too many or too large textures for your graphics card.",
+    "ko": "그래픽 카드에 비해 텍스처가 너무 많거나 커요."
+   },
+   "fix": {
+    "en": "Use a lower-resolution resource pack, or remove mods with many large textures.",
+    "ko": "더 낮은 해상도의 리소스 팩을 쓰거나 큰 텍스처가 많은 모드를 빼세요."
+   },
+   "item": {
+    "en": "{1} ({2})",
+    "ko": "{1} ({2})"
+   },
+   "max": 3
+  },
+  {
+   "id": "ticking-entity",
+   "severity": "error",
+   "pattern": "Entity Type: ([^\\n]+?)(?: \\([^\\n]*\\))?\\n(?:[^\\n]*\\n){0,6}?[^\\n]*Entity's Exact location: ([^\\n]+)",
+   "title": {
+    "en": "An entity crashed the game while updating",
+    "ko": "엔티티가 업데이트하다가 게임을 튕겼어요"
+   },
+   "explain": {
+    "en": "The crash happened while the game updated one entity. If it repeats on loading the world, that entity is stuck in it.",
+    "ko": "게임이 엔티티 하나를 업데이트하다 튕겼어요. 월드를 열 때마다 튕기면 그 엔티티가 월드에 남아 있어요."
+   },
+   "fix": {
+    "en": "Update the mod that adds this entity. To get back in, remove the entity with an editor (for example NBTExplorer or MCA Selector) or a command, after making a backup.",
+    "ko": "이 엔티티를 추가한 모드를 업데이트하세요. 월드에 다시 들어가려면 백업한 뒤 편집기(NBTExplorer, MCA Selector 등)나 명령어로 그 엔티티를 지우세요."
+   },
+   "item": {
+    "en": "{1} at {2}",
+    "ko": "{1}, 위치 {2}"
+   },
+   "max": 2
+  },
+  {
+   "id": "ticking-block-entity",
+   "severity": "error",
+   "pattern": "Block: ([^\\n]+)\\n(?:[^\\n]*\\n){0,4}?[^\\n]*Block location: ([^\\n]+)",
+   "title": {
+    "en": "A block crashed the game while updating",
+    "ko": "블록이 업데이트하다가 게임을 튕겼어요"
+   },
+   "explain": {
+    "en": "The crash happened while the game updated one block (a machine, chest or similar).",
+    "ko": "게임이 블록 하나(기계, 상자 등)를 업데이트하다 튕겼어요."
+   },
+   "fix": {
+    "en": "Update the mod that adds this block. If the world will not load, back it up and remove the block with an editor (for example MCA Selector).",
+    "ko": "이 블록을 추가한 모드를 업데이트하세요. 월드가 안 열리면 백업한 뒤 편집기(MCA Selector 등)로 그 블록을 지우세요."
+   },
+   "item": {
+    "en": "{1} at {2}",
+    "ko": "{1}, 위치 {2}"
+   },
+   "max": 2
+  },
+  {
+   "id": "watchdog",
+   "severity": "error",
+   "pattern": "A single server tick took ([\\d.]+) seconds",
+   "title": {
+    "en": "The server froze",
+    "ko": "서버가 멈췄어요"
+   },
+   "explain": {
+    "en": "One server tick took {1} seconds, so the watchdog stopped the server.",
+    "ko": "서버 틱 하나에 {1}초가 걸려서 감시 기능이 서버를 멈췄어요."
+   },
+   "fix": {
+    "en": "Look at the thread dump for the mod in the stack; a temporary fix is max-tick-time=-1 in server.properties.",
+    "ko": "스레드 덤프에서 스택에 있는 모드를 찾으세요. 임시로는 server.properties의 max-tick-time=-1로 끌 수 있어요."
+   },
+   "max": 8
+  },
+  {
+   "id": "stack-overflow",
+   "severity": "error",
+   "pattern": "java\\.lang\\.StackOverflowError",
+   "title": {
+    "en": "Endless loop in the code (StackOverflowError)",
+    "ko": "코드가 끝없이 반복됐어요 (StackOverflowError)"
+   },
+   "explain": {
+    "en": "Something kept calling itself, often two mods calling into each other.",
+    "ko": "무언가가 자기 자신을 계속 불렀어요. 두 모드가 서로를 부르는 경우가 많아요."
+   },
+   "fix": {
+    "en": "Look at the repeating lines of the stack: the mod named there is the one to update or remove.",
+    "ko": "스택에서 반복되는 줄을 보세요. 거기 나오는 모드를 업데이트하거나 빼세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "concurrent-modification",
+   "severity": "warning",
+   "pattern": "java\\.util\\.ConcurrentModificationException",
+   "title": {
+    "en": "A mod changed data from the wrong thread",
+    "ko": "모드가 잘못된 스레드에서 데이터를 바꿨어요"
+   },
+   "explain": {
+    "en": "Usually a bug in one mod; it may not happen every time.",
+    "ko": "대개 한 모드의 버그이고 매번 생기지는 않아요."
+   },
+   "fix": {
+    "en": "Update the mods in the suspects list; report the log to the author if it repeats.",
+    "ko": "의심 목록의 모드를 업데이트하고, 반복되면 제작자에게 로그를 알려 주세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "registry-missing",
+   "severity": "warning",
+   "pattern": "(?i)Missing registry entries|Registry remapping failed|missing [\\w ]*registry entr",
+   "title": {
+    "en": "The world uses things from a removed mod",
+    "ko": "월드에 지운 모드의 것이 남아 있어요"
+   },
+   "explain": {
+    "en": "The world was saved with a mod that is no longer installed.",
+    "ko": "지금은 없는 모드로 저장된 월드예요."
+   },
+   "fix": {
+    "en": "Put the mod back, or accept losing its blocks and items (back up first).",
+    "ko": "그 모드를 다시 넣거나, 블록·아이템이 사라지는 걸 감수하세요(먼저 백업)."
+   },
+   "max": 8
+  },
+  {
+   "id": "datapack-error",
+   "severity": "error",
+   "pattern": "Errors in currently selected datapacks prevented the world from loading|Failed to load datapacks, can't proceed with server load",
+   "title": {
+    "en": "A data pack has errors",
+    "ko": "데이터 팩에 오류가 있어요"
+   },
+   "explain": {
+    "en": "The world's data packs (from mods or the datapacks folder) failed to load.",
+    "ko": "월드의 데이터 팩(모드나 datapacks 폴더)을 불러오지 못했어요."
+   },
+   "fix": {
+    "en": "Look for the first 'Failed to load' or 'Couldn't parse' line above it; it names the pack. Remove or update it.",
+    "ko": "위쪽의 첫 'Failed to load'·'Couldn't parse' 줄에 팩 이름이 있어요. 그 팩을 빼거나 업데이트하세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "eula",
+   "severity": "info",
+   "pattern": "You need to agree to the EULA in order to run the server",
+   "title": {
+    "en": "The server's EULA has not been accepted",
+    "ko": "서버 EULA에 동의하지 않았어요"
+   },
+   "explain": {
+    "en": "A new server stops until its owner accepts the Minecraft EULA.",
+    "ko": "새 서버는 주인이 Minecraft EULA에 동의할 때까지 멈춰요."
+   },
+   "fix": {
+    "en": "Read the EULA (https://aka.ms/MinecraftEULA) and, if you agree, set eula=true in eula.txt yourself.",
+    "ko": "EULA(https://aka.ms/MinecraftEULA)를 읽고 동의하면 eula.txt에서 eula=true로 직접 바꾸세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "port-in-use",
+   "severity": "error",
+   "pattern": "(?i)FAILED TO BIND TO PORT|Address already in use",
+   "title": {
+    "en": "The server port is already in use",
+    "ko": "서버 포트를 이미 다른 프로그램이 쓰고 있어요"
+   },
+   "explain": {
+    "en": "Another server (or an old copy of this one) is already using the port.",
+    "ko": "다른 서버(또는 꺼지지 않은 이 서버)가 이미 그 포트를 쓰고 있어요."
+   },
+   "fix": {
+    "en": "Close the other server or change server-port in server.properties.",
+    "ko": "다른 서버를 끄거나 server.properties의 server-port를 바꾸세요."
+   },
+   "max": 8
+  },
+  {
+   "id": "cant-keep-up",
+   "severity": "info",
+   "pattern": "Can't keep up! Is the server overloaded\\? Running (\\d+)ms or (\\d+) ticks behind",
+   "title": {
+    "en": "The server is lagging",
+    "ko": "서버가 버벅이고 있어요"
+   },
+   "explain": {
+    "en": "The server fell behind by {1} ms. This is lag, not a crash.",
+    "ko": "서버가 {1}ms 밀렸어요. 튕긴 건 아니고 렉이에요."
+   },
+   "fix": {
+    "en": "Pre-generate the world (Chunky), lower view distance, or add performance mods.",
+    "ko": "월드를 미리 생성하거나(Chunky), 시야 거리를 줄이거나, 성능 모드를 넣으세요."
+   },
+   "max": 1
+  },
+  {
+   "id": "plexus-code",
+   "severity": "info",
+   "pattern": "\\b(PLEXUS-[A-Z]+-\\d{3})\\b",
+   "title": {
+    "en": "Plexus Mod Loader error code",
+    "ko": "Plexus Mod Loader 오류 코드"
+   },
+   "explain": {
+    "en": "Plexus explains each left-out mod or stop with a code. The error code page says what each one means.",
+    "ko": "Plexus는 빠진 모드나 멈춘 이유를 코드로 알려 줘요. 오류 코드 문서에 각 코드의 뜻이 있어요."
+   },
+   "fix": {
+    "en": "Open the Plexus error codes page and look up the code.",
+    "ko": "Plexus 오류 코드 문서에서 코드를 찾아보세요."
+   },
+   "item": {
+    "en": "{1}",
+    "ko": "{1}"
+   },
+   "max": 12
+  }
+ ],
+ "classHints": {
+  "net.minecraftforge": {
+   "name": "Minecraft Forge",
+   "kind": "loader"
+  },
+  "net.neoforged": {
+   "name": "NeoForge",
+   "kind": "loader"
+  },
+  "net.fabricmc.fabric": {
+   "name": "Fabric API",
+   "id": "fabric-api"
+  },
+  "net.fabricmc.api": {
+   "name": "Fabric Loader",
+   "kind": "loader"
+  },
+  "net.fabricmc.loader": {
+   "name": "Fabric Loader",
+   "kind": "loader"
+  },
+  "org.quiltmc.qsl": {
+   "name": "Quilted Fabric API (QSL)",
+   "id": "qsl"
+  },
+  "org.quiltmc.loader": {
+   "name": "Quilt Loader",
+   "kind": "loader"
+  },
+  "dev.architectury": {
+   "name": "Architectury API",
+   "id": "architectury"
+  },
+  "me.shedaniel.clothconfig2": {
+   "name": "Cloth Config",
+   "id": "cloth-config"
+  },
+  "me.shedaniel.autoconfig": {
+   "name": "Cloth Config",
+   "id": "cloth-config"
+  },
+  "me.shedaniel.rei": {
+   "name": "Roughly Enough Items",
+   "id": "roughlyenoughitems"
+  },
+  "com.terraformersmc.modmenu": {
+   "name": "Mod Menu",
+   "id": "modmenu"
+  },
+  "com.terraformersmc.terraform": {
+   "name": "Terraform API",
+   "id": "terraform"
+  },
+  "com.terraformersmc.biolith": {
+   "name": "Biolith",
+   "id": "biolith"
+  },
+  "software.bernie.geckolib": {
+   "name": "GeckoLib",
+   "id": "geckolib"
+  },
+  "mod.azure.azurelib": {
+   "name": "AzureLib",
+   "id": "azurelib"
+  },
+  "top.theillusivec4.curios": {
+   "name": "Curios API",
+   "id": "curios"
+  },
+  "dev.emi.trinkets": {
+   "name": "Trinkets",
+   "id": "trinkets"
+  },
+  "dev.emi.emi": {
+   "name": "EMI",
+   "id": "emi"
+  },
+  "mezz.jei": {
+   "name": "Just Enough Items (JEI)",
+   "id": "jei"
+  },
+  "net.blay09.mods.balm": {
+   "name": "Balm",
+   "id": "balm"
+  },
+  "fuzs.puzzleslib": {
+   "name": "Puzzles Lib",
+   "id": "puzzleslib"
+  },
+  "com.teamresourceful.resourcefullib": {
+   "name": "Resourceful Lib",
+   "id": "resourcefullib"
+  },
+  "com.teamresourceful.resourcefulconfig": {
+   "name": "Resourceful Config",
+   "id": "resourcefulconfig"
+  },
+  "dev.isxander.yacl3": {
+   "name": "YetAnotherConfigLib",
+   "id": "yet_another_config_lib_v3"
+  },
+  "dev.ftb.mods.ftblibrary": {
+   "name": "FTB Library",
+   "id": "ftblibrary"
+  },
+  "dev.latvian.mods.kubejs": {
+   "name": "KubeJS",
+   "id": "kubejs"
+  },
+  "dev.latvian.mods.rhino": {
+   "name": "Rhino",
+   "id": "rhino"
+  },
+  "com.simibubi.create": {
+   "name": "Create",
+   "id": "create"
+  },
+  "snownee.jade": {
+   "name": "Jade",
+   "id": "jade"
+  },
+  "com.llamalad7.mixinextras": {
+   "name": "MixinExtras",
+   "id": "mixinextras"
+  },
+  "org.spongepowered.asm": {
+   "name": "Mixin",
+   "kind": "loader"
+  },
+  "me.jellysquid.mods.sodium": {
+   "name": "Sodium",
+   "id": "sodium"
+  },
+  "net.caffeinemc.mods.sodium": {
+   "name": "Sodium",
+   "id": "sodium"
+  },
+  "net.irisshaders.iris": {
+   "name": "Iris",
+   "id": "iris"
+  },
+  "net.coderbot.iris": {
+   "name": "Iris",
+   "id": "iris"
+  },
+  "dev.tr7zw.entityculling": {
+   "name": "Entity Culling",
+   "id": "entityculling"
+  },
+  "com.cobblemon": {
+   "name": "Cobblemon",
+   "id": "cobblemon"
+  },
+  "dev.onyxstudios.cca": {
+   "name": "Cardinal Components API",
+   "id": "cardinal-components"
+  },
+  "org.ladysnake.cca": {
+   "name": "Cardinal Components API",
+   "id": "cardinal-components"
+  },
+  "net.creeperhost.polylib": {
+   "name": "PolyLib",
+   "id": "polylib"
+  },
+  "com.mrcrayfish.framework": {
+   "name": "Framework",
+   "id": "framework"
+  },
+  "dev.kosmx.playerAnim": {
+   "name": "Player Animator",
+   "id": "playeranimator"
+  },
+  "com.tterrag.registrate": {
+   "name": "Registrate",
+   "id": "registrate"
+  },
+  "io.github.fabricators_of_create.porting_lib": {
+   "name": "Porting Lib",
+   "id": "porting_lib"
+  },
+  "org.sinytra.connector": {
+   "name": "Sinytra Connector",
+   "id": "connector"
+  },
+  "dev.plexusmodloader": {
+   "name": "Plexus Mod Loader",
+   "kind": "loader"
+  },
+  "optifine": {
+   "name": "OptiFine",
+   "id": "optifine"
+  },
+  "net.optifine": {
+   "name": "OptiFine",
+   "id": "optifine"
+  }
+ }
+}

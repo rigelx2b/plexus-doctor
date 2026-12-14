@@ -1,0 +1,55 @@
+{
+ "_comment": "Real mod jars that their authors publish on Maven Central. scripts/fetch-fixtures.sh downloads them into tests/cache/mods (never committed). The Modrinth CDN is not reachable from the build machine; Modrinth jars are tested in the browser.",
+ "mods": [
+  {
+   "file": "adventure-platform-fabric-5.10.0.jar",
+   "url": "https://repo1.maven.org/maven2/net/kyori/adventure-platform-fabric/5.10.0/adventure-platform-fabric-5.10.0.jar",
+   "sha512": "7ff47e4056091a5df982f092599a54a25c6624c61317d82a6b5ab398ab7c83759f581e13cf11a995f142cb025ed4d2e1b6ce36b5870015247733c48465253251"
+  },
+  {
+   "file": "adventure-platform-fabric-6.3.0.jar",
+   "url": "https://repo1.maven.org/maven2/net/kyori/adventure-platform-fabric/6.3.0/adventure-platform-fabric-6.3.0.jar",
+   "sha512": "6290cd96e1e9cddbcdbdd1e3dcd4b6652b3b3e0ae887a219b197357288bccb2a3104e61f91c08c972d028c1f18ea9594fe2131d92bf1a945cebd958ea3c35dce"
+  },
+  {
+   "file": "adventure-platform-fabric-7.3.0.jar",
+   "url": "https://repo1.maven.org/maven2/net/kyori/adventure-platform-fabric/7.3.0/adventure-platform-fabric-7.3.0.jar",
+   "sha512": "c2d082c5888ea31be3dfdaa34ce7a11745ba15466742c777f0a2187b2130c77ba349141deeda455ac1ce6dd948963ba150842209d918956b8f9ec9043e110bbf"
+  },
+  {
+   "file": "adventure-platform-neoforge-6.0.0.jar",
+   "url": "https://repo1.maven.org/maven2/net/kyori/adventure-platform-neoforge/6.0.0/adventure-platform-neoforge-6.0.0.jar",
+   "sha512": "1b9e146947ea0558ed8c8f2c2346ee6f3c103f5b8022ba8bb2a9d2a9e01ba295865236c144b824001333cbc4327b5ec51b4162a4c6aff534f0e753d5cb77135b"
+  },
+  {
+   "file": "adventure-platform-neoforge-7.3.0.jar",
+   "url": "https://repo1.maven.org/maven2/net/kyori/adventure-platform-neoforge/7.3.0/adventure-platform-neoforge-7.3.0.jar",
+   "sha512": "e4b96dc261146e7d825ca20ff66c426756280f47d13c9d99613d5fbb7aab95b3ec18c85e1304ccb65411e599e3ae398f720535fdf63fdc6cc5c4ccfb3e8170cf"
+  },
+  {
+   "file": "fabric-permissions-api-0.3.1.jar",
+   "url": "https://repo1.maven.org/maven2/me/lucko/fabric-permissions-api/0.3.1/fabric-permissions-api-0.3.1.jar",
+   "sha512": "98f94da37879e66a3db9856481b3f9acdc8be64dd086a3a380e2d17f48f8723c8914c572602a3b76a734ef3b100d037b5e82c2991f13d00759b4c6441d1128b5"
+  },
+  {
+   "file": "fabric-permissions-api-0.7.2.jar",
+   "url": "https://repo1.maven.org/maven2/me/lucko/fabric-permissions-api/0.7.2/fabric-permissions-api-0.7.2.jar",
+   "sha512": "35a52f4be6da34d43e7f0b1b6852f774b95a5ce64466837551d88dee7ca9e9514a5a895123282ea11c439d6e4fea8d9ba9f2d15ad23c0c74f6d9e11dfdc9b019"
+  },
+  {
+   "file": "mixinextras-fabric-0.4.1.jar",
+   "url": "https://repo1.maven.org/maven2/io/github/llamalad7/mixinextras-fabric/0.4.1/mixinextras-fabric-0.4.1.jar",
+   "sha512": "424a8c33f37159d5987c6bba56ffb5704c70763a157cb2de7a6962c0021d8829cc3850ce474ceae86acf26921b2ec811a48577aed2f18c96902a30205103ae3c"
+  },
+  {
+   "file": "mixinextras-fabric-0.5.5.jar",
+   "url": "https://repo1.maven.org/maven2/io/github/llamalad7/mixinextras-fabric/0.5.5/mixinextras-fabric-0.5.5.jar",
+   "sha512": "854e8fdc79699835253cb1d98ff10c6ef88586f11a1a279a198e8c6784ff7477dceb6d8d8562fafb458b2c43648f6dc4853e42a3d606ba495d1c3eafa02d953a"
+  },
+  {
+   "file": "mixinextras-forge-0.5.5.jar",
+   "url": "https://repo1.maven.org/maven2/io/github/llamalad7/mixinextras-forge/0.5.5/mixinextras-forge-0.5.5.jar",
+   "sha512": "e988c0f7ca94bc59d1ce88b65b4fc93305a00e5f2ba38c5c72a35376cb9a6eb204bea6becf402c6963d00583b6fe77773d123f0caaa9c97025a61ab9fbed9dd9"
+  }
+ ]
+}

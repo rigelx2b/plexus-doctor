@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="meta.title">Plexus Doctor: Minecraft mod conflict checker and crash log reader</title>
+  <meta name="description" data-i18n-attr="content:meta.description" content="Drop your mods folder or a crash log. Plexus Doctor finds missing dependencies, duplicate mods, wrong versions, Mixin clashes and the mod behind a crash, right in your browser. Your files never leave your computer.">
+  <meta name="theme-color" content="#f6f7f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://doctor.plexusmc.net/">
+  <link rel="alternate" hreflang="en" href="https://doctor.plexusmc.net/">
+  <link rel="alternate" hreflang="ko" href="https://doctor.plexusmc.net/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://doctor.plexusmc.net/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Plexus Doctor">
+  <meta property="og:title" data-i18n-attr="content:meta.title" content="Plexus Doctor: Minecraft mod conflict checker and crash log reader">
+  <meta property="og:description" data-i18n-attr="content:meta.description" content="Drop your mods folder or a crash log. Plexus Doctor finds missing dependencies, duplicate mods, wrong versions, Mixin clashes and the mod behind a crash, right in your browser. Your files never leave your computer.">
+  <meta property="og:image" content="https://doctor.plexusmc.net/assets/logo-512.png">
+  <link rel="icon" href="/assets/favicon-48.png" sizes="48x48">
+  <link rel="icon" href="/assets/favicon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5.3.0/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5.3.0/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.0/400.css">
+  <link rel="stylesheet" href="/fonts/fonts.css?v=__BUILD__">
+  <link rel="stylesheet" href="/style.css?v=__BUILD__">
+  <script>
+    // Theme and language before first paint, so the page does not flash.
+    (function () {
+      try {
+        var t = localStorage.getItem('doctor.theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <script type="module" src="/app.js?v=__BUILD__"></script>
+</head>
+<body>
+  <a class="skip" href="#tool" data-i18n="nav.skip">Skip to the checker</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/" data-home>
+        <img src="/assets/logo.svg" alt="" width="26" height="28">
+        <span class="brand-name">Plexus <span class="brand-accent">Doctor</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Plexus">
+        <a href="https://www.plexusmc.net/en/" data-plexus-link="" data-i18n="nav.plexus">Plexus Mod Loader</a>
+        <a href="https://www.plexusmc.net/en/docs/reference/error-codes/" data-plexus-link="docs/reference/error-codes/" data-i18n="nav.codes">Error codes</a>
+        <a href="https://discord.gg/8qYBC8tZVZ" rel="noopener" data-i18n="nav.discord">Discord</a>
+      </nav>
+      <div class="nav-tools">
+        <div class="seg" role="group" data-i18n-attr="aria-label:nav.language" aria-label="Language">
+          <button type="button" class="seg-btn" data-lang="en" lang="en">EN</button>
+          <button type="button" class="seg-btn" data-lang="ko" lang="ko">한국어</button>
+        </div>
+        <button type="button" class="icon-btn" id="theme" data-i18n-attr="aria-label:nav.theme;title:nav.theme" aria-label="Switch light or dark mode" title="Switch light or dark mode">
+          <svg class="i-sun" width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1H4zM4 8h1v1H4zM0 4h1v1H0zM8 4h1v1H8zM1 1h1v1H1zM7 1h1v1H7zM1 7h1v1H1zM7 7h1v1H7zM3 2h3v1H3zM2 3h5v3H2zM3 6h3v1H3z"/></svg>
+          <svg class="i-moon" width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1H3zM2 1h2v1H2zM1 2h2v1H1zM1 3h2v3H1zM1 6h3v1H1zM2 7h6v1H2zM6 6h2v1H6zM7 5h1v1H7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage hero">
+      <div class="pixel-stage" aria-hidden="true"><div class="pixel-backdrop"></div></div>
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <p class="eyebrow" data-i18n="hero.eyebrow">Free · runs in your browser</p>
+          <h1 class="title"><span data-i18n="hero.title1">Why won't my</span> <span class="grad" data-i18n="hero.title2">modpack start?</span></h1>
+          <p class="lead" data-i18n="hero.lead">Drop your mods folder or paste a crash log. Plexus Doctor finds missing dependencies, duplicate mods, wrong Minecraft versions, mods that patch the same code, and the mod behind a crash.</p>
+          <ul class="chips">
+            <li><svg width="14" height="14" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1H6zM5 2h2v1H5zM0 3h2v1H0zM4 3h2v1H4zM1 4h4v1H1zM2 5h2v1H2z"/></svg><span data-i18n="hero.chip1">Files never leave your computer</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1H6zM5 2h2v1H5zM0 3h2v1H0zM4 3h2v1H4zM1 4h4v1H1zM2 5h2v1H2z"/></svg><span data-i18n="hero.chip2">Fabric, Quilt, Forge, NeoForge</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1H6zM5 2h2v1H5zM0 3h2v1H0zM4 3h2v1H4zM1 4h4v1H1zM2 5h2v1H2z"/></svg><span data-i18n="hero.chip3">No account, no AI, no upload</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-aside" id="tool">
+          <div class="panel-frame">
+            <div class="panel">
+              <div class="panel-bar">
+                <span class="panel-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <div class="tabs" role="tablist" data-i18n-attr="aria-label:tool.label" aria-label="What to check">
+                  <button type="button" role="tab" class="tab" id="tab-mods" aria-controls="pane-mods" aria-selected="true" data-i18n="tool.tabMods">Check mods</button>
+                  <button type="button" role="tab" class="tab" id="tab-crash" aria-controls="pane-crash" aria-selected="false" tabindex="-1" data-i18n="tool.tabCrash">Read a crash log</button>
+                </div>
+              </div>
+
+              <div class="panel-body" id="pane-mods" role="tabpanel" aria-labelledby="tab-mods">
+                <div class="drop" id="drop-mods" tabindex="0" role="button" data-i18n-attr="aria-label:tool.dropModsAria" aria-label="Drop your mods folder or jar files here, or press Enter to choose files">
+                  <img class="drop-art" src="/assets/logo.svg" alt="" width="39" height="42">
+                  <p class="drop-title" data-i18n="tool.dropMods">Drop your mods folder here</p>
+                  <p class="drop-sub" data-i18n="tool.dropModsSub">or .jar and .zip files from it</p>
+                  <div class="drop-actions">
+                    <button type="button" class="btn btn-cta" id="pick-folder" data-i18n="tool.pickFolder">Choose folder</button>
+                    <button type="button" class="btn btn-secondary" id="pick-files" data-i18n="tool.pickFiles">Choose files</button>
+                  </div>
+                  <input type="file" id="input-folder" webkitdirectory directory multiple hidden>
+                  <input type="file" id="input-files" accept=".jar,.zip,.litemod" multiple hidden>
+                </div>
+                <div class="options">
+                  <label class="field">
+                    <span data-i18n="tool.minecraft">Minecraft</span>
+                    <select id="opt-mc">
+                      <option value="" data-i18n="tool.auto">Work it out</option>
+                    </select>
+                  </label>
+                  <div class="field">
+                    <span data-i18n="tool.side">Where it runs</span>
+                    <div class="seg seg-field" role="radiogroup" data-i18n-attr="aria-label:tool.side" aria-label="Where it runs">
+                      <button type="button" class="seg-btn" role="radio" aria-checked="true" data-side="client" data-i18n="tool.client">My game</button>
+                      <button type="button" class="seg-btn" role="radio" aria-checked="false" data-side="server" data-i18n="tool.server">A server</button>
+                    </div>
+                  </div>
+                </div>
+                <p class="hint"><span data-i18n="tool.whereMods">Where is it?</span> <code data-i18n="tool.whereModsPath">.minecraft/mods</code> <span data-i18n="tool.whereModsTail">, or your launcher's instance folder → mods.</span></p>
+              </div>
+
+              <div class="panel-body" id="pane-crash" role="tabpanel" aria-labelledby="tab-crash" hidden>
+                <label class="sr-only" for="crash-text" data-i18n="tool.pasteLabel">Crash log or crash report</label>
+                <textarea id="crash-text" spellcheck="false" autocomplete="off" data-i18n-attr="placeholder:tool.pastePlaceholder" placeholder="Paste a crash report (crash-reports/crash-….txt) or logs/latest.log here, or drop the file."></textarea>
+                <div class="crash-actions">
+                  <button type="button" class="btn btn-cta" id="read-crash" data-i18n="tool.readCrash">Read the log</button>
+                  <button type="button" class="btn btn-secondary" id="pick-log" data-i18n="tool.pickLog">Open a log file</button>
+                  <input type="file" id="input-log" accept=".txt,.log,.gz,text/plain" hidden>
+                  <label class="check-inline"><input type="checkbox" id="crash-with-mods"> <span data-i18n="tool.crashWithMods">Also use the mods I checked</span></label>
+                </div>
+                <p class="hint"><span data-i18n="tool.whereLogs">Where is it?</span> <code>.minecraft/crash-reports</code> <span data-i18n="tool.or">or</span> <code>.minecraft/logs/latest.log</code></p>
+              </div>
+            </div>
+          </div>
+          <p class="privacy-note" data-i18n="tool.privacy">Your files are read by this page on your computer. Nothing is uploaded.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap results" id="results" aria-live="polite" hidden></section>
+
+    <section class="wrap section" id="about">
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="about.title">What it checks</h2>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <h3 data-i18n="about.c1t">Before you launch</h3>
+          <p data-i18n="about.c1">Missing or wrong-version dependencies, the same mod twice, mods for another Minecraft version, mods for another loader, mods that say they don't work together, and known bad pairs like Sodium with Embeddium.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="about.c2t">Inside the mods</h3>
+          <p data-i18n="about.c2">Plexus Doctor reads each mod's Mixins, the patches mods make to the game, and points out two mods that overwrite or redirect the same code.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="about.c3t">After a crash</h3>
+          <p data-i18n="about.c3">Paste a crash report or latest.log. You get the likely cause in plain words, the mods most likely behind it, and what to try first.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="about.c4t">Private by design</h3>
+          <p data-i18n="about.c4">The checker is WebAssembly that runs in this tab. There is no server to upload to, no account and no tracking of your files.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section last">
+      <div class="promo-frame">
+        <div class="promo">
+          <img class="promo-logo" src="/assets/logo.svg" alt="" width="52" height="56">
+          <div class="promo-text">
+            <h2 data-i18n="promo.title">Fabric and Forge mods in one game</h2>
+            <p data-i18n="promo.body">Plexus Mod Loader runs Fabric, Quilt, Forge and NeoForge mods together, and tells you in plain words which mods it left out and why. Plexus Doctor is made by the same team.</p>
+          </div>
+          <a class="btn btn-cta" href="https://www.plexusmc.net/en/download/" data-plexus-link="download/" data-i18n="promo.cta">Get Plexus</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p><span data-i18n="footer.made">Plexus Doctor is part of</span> <a href="https://www.plexusmc.net/en/" data-plexus-link="">Plexus Mod Loader</a>. <a href="https://discord.gg/8qYBC8tZVZ" rel="noopener" data-i18n="footer.report">Report a wrong result on Discord</a> · <a href="https://buymeacoffee.com/rigelx2b" rel="noopener" data-i18n="footer.support">Support the project</a></p>
+      <p class="legal">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+    </div>
+    <div class="ground" aria-hidden="true"></div>
+  </footer>
+</body>
+</html>

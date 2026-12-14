@@ -1,0 +1,8 @@
+/* Galmuri11 Bold (pixel headings) is served from here; IBM Plex comes from jsDelivr (see index.html). */
+@font-face {
+  font-family: 'Galmuri11 Bold';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./Galmuri11-Bold.woff2) format('woff2');
+}
