@@ -213,12 +213,7 @@ pub struct Issue {
 
 impl Issue {
     pub fn new(kind: &str, severity: Severity) -> Issue {
-        Issue {
-            kind: kind.into(),
-            severity,
-            files: vec![],
-            params: Default::default(),
-        }
+        Issue { kind: kind.into(), severity, files: vec![], params: Default::default() }
     }
 
     pub fn param(mut self, key: &str, value: impl Into<serde_json::Value>) -> Issue {

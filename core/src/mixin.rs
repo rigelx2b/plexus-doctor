@@ -13,9 +13,7 @@ type Refmap = HashMap<String, HashMap<String, String>>;
 
 fn read_refmap(text: &str) -> Refmap {
     let mut out: Refmap = HashMap::new();
-    let Ok(v) = lenient_json(text) else {
-        return out;
-    };
+    let Ok(v) = lenient_json(text) else { return out };
     if let Some(Value::Object(m)) = v.get("mappings") {
         for (cls, entries) in m {
             if let Value::Object(e) = entries {
@@ -64,10 +62,7 @@ fn kind_of(ty: &str) -> Option<&'static str> {
 }
 
 /// Read Mixin configs from a jar. `read` returns a file's bytes by path inside the jar.
-pub fn summarize(
-    configs: &[(String, String)],
-    read: &mut dyn FnMut(&str) -> Option<Vec<u8>>,
-) -> MixinSummary {
+pub fn summarize(configs: &[(String, String)], read: &mut dyn FnMut(&str) -> Option<Vec<u8>>) -> MixinSummary {
     let mut summary = MixinSummary::default();
     let mut targets: BTreeSet<String> = BTreeSet::new();
     let mut seen_configs = BTreeSet::new();
@@ -75,18 +70,10 @@ pub fn summarize(
         if !seen_configs.insert(cfg_path.clone()) {
             continue;
         }
-        let Some(bytes) = read(cfg_path) else {
-            continue;
-        };
-        let Ok(cfg) = lenient_json(&String::from_utf8_lossy(&bytes)) else {
-            continue;
-        };
+        let Some(bytes) = read(cfg_path) else { continue };
+        let Ok(cfg) = lenient_json(&String::from_utf8_lossy(&bytes)) else { continue };
         summary.configs.push(cfg_path.clone());
-        let package = cfg
-            .get("package")
-            .and_then(|p| p.as_str())
-            .unwrap_or("")
-            .replace('.', "/");
+        let package = cfg.get("package").and_then(|p| p.as_str()).unwrap_or("").replace('.', "/");
         let refmap = cfg
             .get("refmap")
             .and_then(|r| r.as_str())
@@ -103,29 +90,13 @@ pub fn summarize(
             if summary.classes >= MAX_CLASSES {
                 break;
             }
-            let internal = if package.is_empty() {
-                n.replace('.', "/")
-            } else {
-                format!("{}/{}", package, n.replace('.', "/"))
-            };
-            let Some(cb) = read(&format!("{internal}.class")) else {
-                continue;
-            };
-            let Some(info) = classfile::parse(&cb) else {
-                continue;
-            };
+            let internal = if package.is_empty() { n.replace('.', "/") } else { format!("{}/{}", package, n.replace('.', "/")) };
+            let Some(cb) = read(&format!("{internal}.class")) else { continue };
+            let Some(info) = classfile::parse(&cb) else { continue };
             summary.classes += 1;
             let refs = refmap.get(&internal);
-            let map = |s: &str| -> String {
-                refs.and_then(|r| r.get(s))
-                    .cloned()
-                    .unwrap_or_else(|| s.to_string())
-            };
-            let Some(mixin_ann) = info
-                .annotations
-                .iter()
-                .find(|a| a.ty == "Lorg/spongepowered/asm/mixin/Mixin;")
-            else {
+            let map = |s: &str| -> String { refs.and_then(|r| r.get(s)).cloned().unwrap_or_else(|| s.to_string()) };
+            let Some(mixin_ann) = info.annotations.iter().find(|a| a.ty == "Lorg/spongepowered/asm/mixin/Mixin;") else {
                 continue;
             };
             let mut classes: Vec<String> = Vec::new();
@@ -144,9 +115,7 @@ pub fn summarize(
             }
             for m in &info.methods {
                 for ann in &m.annotations {
-                    let Some(kind) = kind_of(&ann.ty) else {
-                        continue;
-                    };
+                    let Some(kind) = kind_of(&ann.ty) else { continue };
                     let methods: Vec<String> = if kind == "overwrite" {
                         vec![m.name.clone()]
                     } else {
@@ -204,14 +173,8 @@ mod tests {
 
     #[test]
     fn method_selectors() {
-        assert_eq!(
-            method_name("Lnet/minecraft/class_310;method_1508()V"),
-            "method_1508"
-        );
-        assert_eq!(
-            method_name("render(Lnet/minecraft/class_4587;F)V"),
-            "render"
-        );
+        assert_eq!(method_name("Lnet/minecraft/class_310;method_1508()V"), "method_1508");
+        assert_eq!(method_name("render(Lnet/minecraft/class_4587;F)V"), "render");
         assert_eq!(method_name("tick"), "tick");
         assert_eq!(method_name("<init>*"), "<init>");
     }

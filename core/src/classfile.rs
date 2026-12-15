@@ -28,16 +28,7 @@ impl Annotation {
     pub fn strings(&self, key: &str) -> Vec<String> {
         match self.get(key) {
             Some(Elem::Str(s)) => vec![s.clone()],
-            Some(Elem::Array(a)) => a
-                .iter()
-                .filter_map(|e| {
-                    if let Elem::Str(s) = e {
-                        Some(s.clone())
-                    } else {
-                        None
-                    }
-                })
-                .collect(),
+            Some(Elem::Array(a)) => a.iter().filter_map(|e| if let Elem::Str(s) = e { Some(s.clone()) } else { None }).collect(),
             _ => vec![],
         }
     }
@@ -45,10 +36,7 @@ impl Annotation {
     pub fn annotations(&self, key: &str) -> Vec<&Annotation> {
         match self.get(key) {
             Some(Elem::Ann(a)) => vec![a],
-            Some(Elem::Array(arr)) => arr
-                .iter()
-                .filter_map(|e| if let Elem::Ann(a) = e { Some(a) } else { None })
-                .collect(),
+            Some(Elem::Array(arr)) => arr.iter().filter_map(|e| if let Elem::Ann(a) = e { Some(a) } else { None }).collect(),
             _ => vec![],
         }
     }
@@ -182,18 +170,10 @@ pub fn parse(bytes: &[u8]) -> Option<ClassInfo> {
         let mname = utf(r.u2()?);
         let mdesc = utf(r.u2()?);
         let annotations = read_attributes(&mut r, &utf)?;
-        methods.push(Method {
-            name: mname,
-            desc: mdesc,
-            annotations,
-        });
+        methods.push(Method { name: mname, desc: mdesc, annotations });
     }
     let annotations = read_attributes(&mut r, &utf)?;
-    Some(ClassInfo {
-        name,
-        annotations,
-        methods,
-    })
+    Some(ClassInfo { name, annotations, methods })
 }
 
 fn skip_attributes(r: &mut Reader) -> Option<()> {
