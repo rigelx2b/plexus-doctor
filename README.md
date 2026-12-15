@@ -39,7 +39,8 @@ cargo run --example check -- path/to/mods       # check a folder from the comman
 cargo run --example check -- --crash crash.txt  # read a crash report
 ```
 
-`dist/` is a plain static site. It is deployed to Cloudflare Pages.
+`dist/` is a plain static site. Cloudflare Pages builds it from this repository with `bash scripts/cf-build.sh`
+(it installs Rust and `wasm-bindgen` first) and serves the `dist` folder.
 
 ## License
 

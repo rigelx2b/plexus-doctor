@@ -7,7 +7,7 @@
   "scripts": {
     "build": "bash scripts/build.sh",
     "test": "cargo test -p doctor-core && node --test web/tests/*.test.mjs",
-    "deploy": "bash scripts/build.sh && npx wrangler pages deploy dist --project-name plexus-doctor"
+    "build:pages": "bash scripts/cf-build.sh"
   },
   "devDependencies": {
     "binaryen": "^132.0.0"
