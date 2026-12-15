@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build command for Cloudflare Pages (Git integration).
-# The Pages build image has no Rust toolchain, so install a minimal one and the
+# Build command for Cloudflare Workers Builds (`npm run build`).
+# The build image has no Rust toolchain, so install a minimal one and the
 # wasm-bindgen CLI that matches Cargo.lock, then run the normal site build.
 set -euo pipefail
 cd "$(dirname "$0")/.."

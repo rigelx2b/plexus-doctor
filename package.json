@@ -5,9 +5,9 @@
   "description": "Minecraft mod conflict checker and crash log reader that runs in the browser.",
   "license": "MIT",
   "scripts": {
-    "build": "bash scripts/build.sh",
+    "build": "bash scripts/cf-build.sh",
     "test": "cargo test -p doctor-core && node --test web/tests/*.test.mjs",
-    "build:pages": "bash scripts/cf-build.sh"
+    "build:local": "bash scripts/build.sh"
   },
   "devDependencies": {
     "binaryen": "^132.0.0"

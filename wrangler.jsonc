@@ -1,0 +1,13 @@
+// Cloudflare Workers Builds deploys the static site in dist/ (built by `npm run build`).
+// No Worker script: every request is served from the assets, /ko/ from dist/ko/index.html.
+// Response headers come from dist/_headers.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "plexus-doctor",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

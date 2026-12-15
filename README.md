@@ -34,13 +34,13 @@ Needs Rust with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli 0.2.100` 
 npm install
 npm test                 # cargo tests + web translation tests
 bash scripts/fetch-fixtures.sh && cargo test -p doctor-core --test real_mods
-npm run build            # writes dist/
+npm run build            # writes dist/ (npm run build:local skips the toolchain check)
 cargo run --example check -- path/to/mods       # check a folder from the command line
 cargo run --example check -- --crash crash.txt  # read a crash report
 ```
 
-`dist/` is a plain static site. Cloudflare Pages builds it from this repository with `bash scripts/cf-build.sh`
-(it installs Rust and `wasm-bindgen` first) and serves the `dist` folder.
+`dist/` is a plain static site. Cloudflare Workers Builds runs `npm run build` (`scripts/cf-build.sh`, which installs Rust and
+`wasm-bindgen` first) and `npx wrangler deploy`, which serves `dist/` as static assets (`wrangler.jsonc`).
 
 ## License
 
