@@ -39,7 +39,8 @@ impl Jar {
     }
 
     fn read_text(&mut self, name: &str) -> Option<String> {
-        self.read(name).map(|b| String::from_utf8_lossy(&b).into_owned())
+        self.read(name)
+            .map(|b| String::from_utf8_lossy(&b).into_owned())
     }
 }
 
@@ -70,7 +71,11 @@ pub fn inspect(file: &str, bytes: Vec<u8>) -> JarReport {
     // Mixins of the top jar (bundled jars are read inside read_mods).
     let mut summary = MixinSummary::default();
     for owner in configs.iter().map(|c| c.2.clone()).collect::<BTreeSet<_>>() {
-        let list: Vec<(String, String)> = configs.iter().filter(|c| c.2 == owner).map(|c| (c.0.clone(), c.1.clone())).collect();
+        let list: Vec<(String, String)> = configs
+            .iter()
+            .filter(|c| c.2 == owner)
+            .map(|c| (c.0.clone(), c.1.clone()))
+            .collect();
         let mut s = mixin::summarize(&list, &mut |p| jar.read(p));
         for t in &mut s.touches {
             t.mod_id = owner.clone();
@@ -110,17 +115,33 @@ fn merge(into: &mut MixinSummary, s: MixinSummary) {
 }
 
 /// Read the metadata of `jar` (the top file or a bundled one) and of the jars it bundles.
-fn read_mods(jar: &mut Jar, bundled_by: Option<&str>, depth: u32, report: &mut JarReport, configs: &mut Vec<(String, String, String)>) {
+fn read_mods(
+    jar: &mut Jar,
+    bundled_by: Option<&str>,
+    depth: u32,
+    report: &mut JarReport,
+    configs: &mut Vec<(String, String, String)>,
+) {
     let manifest = jar.read_text("META-INF/MANIFEST.MF").unwrap_or_default();
     let jar_version = meta::manifest_value(&manifest, "Implementation-Version").unwrap_or_default();
     let mut parsed: Vec<Parsed> = Vec::new();
     let mut errors = Vec::new();
 
-    let fabric = jar.read_text("fabric.mod.json").map(|t| meta::parse_fabric(&t));
-    let quilt = jar.read_text("quilt.mod.json").map(|t| meta::parse_quilt(&t));
-    let forge = jar.read_text("META-INF/mods.toml").map(|t| meta::parse_mods_toml(&t, false, &jar_version));
-    let neo = jar.read_text("META-INF/neoforge.mods.toml").map(|t| meta::parse_mods_toml(&t, true, &jar_version));
-    let plexus = jar.read_text("plexus.mod.json").map(|t| meta::parse_plexus(&t));
+    let fabric = jar
+        .read_text("fabric.mod.json")
+        .map(|t| meta::parse_fabric(&t));
+    let quilt = jar
+        .read_text("quilt.mod.json")
+        .map(|t| meta::parse_quilt(&t));
+    let forge = jar
+        .read_text("META-INF/mods.toml")
+        .map(|t| meta::parse_mods_toml(&t, false, &jar_version));
+    let neo = jar
+        .read_text("META-INF/neoforge.mods.toml")
+        .map(|t| meta::parse_mods_toml(&t, true, &jar_version));
+    let plexus = jar
+        .read_text("plexus.mod.json")
+        .map(|t| meta::parse_plexus(&t));
     for (file, res) in [
         ("fabric.mod.json", fabric),
         ("quilt.mod.json", quilt),
@@ -136,10 +157,15 @@ fn read_mods(jar: &mut Jar, bundled_by: Option<&str>, depth: u32, report: &mut J
     }
     // A jar with both quilt.mod.json and fabric.mod.json for the same id is one mod; Fabric's entry is the one more
     // loaders read, so keep it and drop Quilt's copy.
-    let fabric_ids: BTreeSet<String> =
-        parsed.iter().flat_map(|p| p.mods.iter()).filter(|m| m.loader == Loader::Fabric).map(|m| m.id.clone()).collect();
+    let fabric_ids: BTreeSet<String> = parsed
+        .iter()
+        .flat_map(|p| p.mods.iter())
+        .filter(|m| m.loader == Loader::Fabric)
+        .map(|m| m.id.clone())
+        .collect();
     for p in &mut parsed {
-        p.mods.retain(|m| !(m.loader == Loader::Quilt && fabric_ids.contains(&m.id)));
+        p.mods
+            .retain(|m| !(m.loader == Loader::Quilt && fabric_ids.contains(&m.id)));
     }
     // mods.toml and neoforge.mods.toml for the same id (one jar for Forge and NeoForge): keep both, they are for
     // different loaders.
@@ -172,11 +198,16 @@ fn read_mods(jar: &mut Jar, bundled_by: Option<&str>, depth: u32, report: &mut J
         nested.extend(meta::parse_jarjar(&t));
     }
     for n in &jar.names {
-        if (n.starts_with("META-INF/jars/") || n.starts_with("META-INF/jarjar/")) && n.ends_with(".jar") && !nested.contains(n) {
+        if (n.starts_with("META-INF/jars/") || n.starts_with("META-INF/jarjar/"))
+            && n.ends_with(".jar")
+            && !nested.contains(n)
+        {
             nested.push(n.clone());
         }
     }
-    let top_id = bundled_by.map(|s| s.to_string()).or_else(|| new_mods.first().map(|m| m.id.clone()));
+    let top_id = bundled_by
+        .map(|s| s.to_string())
+        .or_else(|| new_mods.first().map(|m| m.id.clone()));
     for m in &mut new_mods {
         if bundled_by.is_some() {
             m.bundled_by = top_id.clone();
@@ -195,15 +226,32 @@ fn read_mods(jar: &mut Jar, bundled_by: Option<&str>, depth: u32, report: &mut J
         if !seen.insert(path.clone()) {
             continue;
         }
-        let Some(bytes) = jar.read(&path) else { continue };
-        let Ok(mut inner) = Jar::open(bytes) else { continue };
+        let Some(bytes) = jar.read(&path) else {
+            continue;
+        };
+        let Ok(mut inner) = Jar::open(bytes) else {
+            continue;
+        };
         let owner = top_id.clone().unwrap_or_default();
         let mut inner_configs = Vec::new();
-        read_mods(&mut inner, Some(&owner), depth + 1, report, &mut inner_configs);
+        read_mods(
+            &mut inner,
+            Some(&owner),
+            depth + 1,
+            report,
+            &mut inner_configs,
+        );
         // Bundled jars' Mixins count too (Fabric API's modules, for example), credited to the bundled mod.
-        for owner_id in inner_configs.iter().map(|c| c.2.clone()).collect::<BTreeSet<_>>() {
-            let list: Vec<(String, String)> =
-                inner_configs.iter().filter(|c| c.2 == owner_id).map(|c| (c.0.clone(), c.1.clone())).collect();
+        for owner_id in inner_configs
+            .iter()
+            .map(|c| c.2.clone())
+            .collect::<BTreeSet<_>>()
+        {
+            let list: Vec<(String, String)> = inner_configs
+                .iter()
+                .filter(|c| c.2 == owner_id)
+                .map(|c| (c.0.clone(), c.1.clone()))
+                .collect();
             let mut s = mixin::summarize(&list, &mut |p| inner.read(p));
             for t in &mut s.touches {
                 t.mod_id = owner_id.clone();
@@ -222,21 +270,38 @@ fn classify_non_mod(jar: &mut Jar, report: &mut JarReport) {
             return;
         }
     }
-    for f in ["plugin.yml", "paper-plugin.yml", "bungee.yml", "velocity-plugin.json"] {
+    for f in [
+        "plugin.yml",
+        "paper-plugin.yml",
+        "bungee.yml",
+        "velocity-plugin.json",
+    ] {
         if jar.has(f) {
             report.kind = FileKind::Plugin;
             let text = jar.read_text(f).unwrap_or_default();
             report.note = text
                 .lines()
-                .find_map(|l| l.trim().strip_prefix("name:").map(|v| v.trim().trim_matches(['"', '\'']).to_string()))
+                .find_map(|l| {
+                    l.trim()
+                        .strip_prefix("name:")
+                        .map(|v| v.trim().trim_matches(['"', '\'']).to_string())
+                })
                 .or_else(|| {
-                    meta::lenient_json(&text).ok().and_then(|v| v.get("name").and_then(|n| n.as_str()).map(|s| s.to_string()))
+                    meta::lenient_json(&text).ok().and_then(|v| {
+                        v.get("name")
+                            .and_then(|n| n.as_str())
+                            .map(|s| s.to_string())
+                    })
                 })
                 .unwrap_or_default();
             return;
         }
     }
-    if jar.names.iter().any(|n| n.starts_with("net/optifine/") || n.starts_with("optifine/")) {
+    if jar
+        .names
+        .iter()
+        .any(|n| n.starts_with("net/optifine/") || n.starts_with("optifine/"))
+    {
         report.kind = FileKind::Optifine;
         return;
     }
@@ -245,7 +310,11 @@ fn classify_non_mod(jar: &mut Jar, report: &mut JarReport) {
         return;
     }
     let has_shaders = jar.names.iter().any(|n| {
-        n.starts_with("shaders/") && (n.ends_with(".fsh") || n.ends_with(".vsh") || n.ends_with(".glsl") || n.ends_with("shaders.properties"))
+        n.starts_with("shaders/")
+            && (n.ends_with(".fsh")
+                || n.ends_with(".vsh")
+                || n.ends_with(".glsl")
+                || n.ends_with("shaders.properties"))
     });
     if has_shaders && !jar.has("pack.mcmeta") {
         report.kind = FileKind::ShaderPack;
@@ -256,7 +325,11 @@ fn classify_non_mod(jar: &mut Jar, report: &mut JarReport) {
         let has_assets = jar.names.iter().any(|n| n.starts_with("assets/"));
         let has_classes = jar.names.iter().any(|n| n.ends_with(".class"));
         if !has_classes {
-            report.kind = if has_data && !has_assets { FileKind::DataPack } else { FileKind::ResourcePack };
+            report.kind = if has_data && !has_assets {
+                FileKind::DataPack
+            } else {
+                FileKind::ResourcePack
+            };
         }
     }
 }

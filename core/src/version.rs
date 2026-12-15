@@ -33,7 +33,11 @@ impl Version {
         let mut release = Vec::new();
         // Snapshots (`24w14a`) have no order against releases.
         let b = main.as_bytes();
-        let snapshot = b.len() >= 6 && b[0].is_ascii_digit() && b[1].is_ascii_digit() && b[2] == b'w' && b[3].is_ascii_digit();
+        let snapshot = b.len() >= 6
+            && b[0].is_ascii_digit()
+            && b[1].is_ascii_digit()
+            && b[2] == b'w'
+            && b[3].is_ascii_digit();
         let mut numeric = !main.is_empty() && !snapshot;
         let mut extra_pre: Vec<PreId> = Vec::new();
         for part in main.split('.').take_while(|_| numeric) {
@@ -59,7 +63,12 @@ impl Version {
         if let Some(p) = pre {
             pre_ids.extend(p.split(['.', '-']).filter(|s| !s.is_empty()).map(pre_id));
         }
-        Version { raw, release, pre: pre_ids, numeric }
+        Version {
+            raw,
+            release,
+            pre: pre_ids,
+            numeric,
+        }
     }
 
     pub fn is_numeric(&self) -> bool {
@@ -77,7 +86,11 @@ impl Version {
     /// Compare two versions; `None` when one of them is not numeric and they are not equal text.
     pub fn compare(&self, other: &Version) -> Option<Ordering> {
         if !self.numeric || !other.numeric {
-            return if self.raw.eq_ignore_ascii_case(&other.raw) { Some(Ordering::Equal) } else { None };
+            return if self.raw.eq_ignore_ascii_case(&other.raw) {
+                Some(Ordering::Equal)
+            } else {
+                None
+            };
         }
         let len = self.release.len().max(other.release.len());
         for i in 0..len {
@@ -157,7 +170,12 @@ pub struct VersionReq {
 
 impl VersionReq {
     pub fn any(syntax: RangeSyntax) -> VersionReq {
-        VersionReq { raw: "*".into(), syntax, alternatives: vec![], any: true }
+        VersionReq {
+            raw: "*".into(),
+            syntax,
+            alternatives: vec![],
+            any: true,
+        }
     }
 
     pub fn is_any(&self) -> bool {
@@ -174,7 +192,10 @@ impl VersionReq {
         for alt in &self.alternatives {
             if let Some(lo) = &alt.lower {
                 if lo.version.is_numeric()
-                    && best.as_ref().map(|b| lo.version.compare(b) == Some(Ordering::Less)).unwrap_or(true)
+                    && best
+                        .as_ref()
+                        .map(|b| lo.version.compare(b) == Some(Ordering::Less))
+                        .unwrap_or(true)
                 {
                     best = Some(lo.version.clone());
                 }
@@ -200,13 +221,25 @@ impl VersionReq {
         let mut alternatives = Vec::new();
         for item in items {
             match parse_fabric_one(item) {
-                Some(None) => return VersionReq { raw, syntax: RangeSyntax::Fabric, alternatives: vec![], any: true },
+                Some(None) => {
+                    return VersionReq {
+                        raw,
+                        syntax: RangeSyntax::Fabric,
+                        alternatives: vec![],
+                        any: true,
+                    }
+                }
                 Some(Some(i)) => alternatives.push(i),
                 None => {}
             }
         }
         let any = alternatives.is_empty() && items.is_empty();
-        VersionReq { raw, syntax: RangeSyntax::Fabric, alternatives, any }
+        VersionReq {
+            raw,
+            syntax: RangeSyntax::Fabric,
+            alternatives,
+            any,
+        }
     }
 
     pub fn parse_fabric(s: &str) -> VersionReq {
@@ -221,13 +254,20 @@ impl VersionReq {
         let raw = s.trim().to_string();
         let t = raw.as_str();
         if t.is_empty() || t == "*" || !(t.starts_with('[') || t.starts_with('(')) {
-            return VersionReq { raw, syntax: RangeSyntax::Maven, alternatives: vec![], any: true };
+            return VersionReq {
+                raw,
+                syntax: RangeSyntax::Maven,
+                alternatives: vec![],
+                any: true,
+            };
         }
         let mut alternatives = Vec::new();
         let mut rest = t;
         while let Some(start) = rest.find(['[', '(']) {
             let open_incl = rest.as_bytes()[start] == b'[';
-            let Some(end_rel) = rest[start..].find([']', ')']) else { break };
+            let Some(end_rel) = rest[start..].find([']', ')']) else {
+                break;
+            };
             let end = start + end_rel;
             let close_incl = rest.as_bytes()[end] == b']';
             let body = &rest[start + 1..end];
@@ -236,23 +276,40 @@ impl VersionReq {
                 Some((lo, hi)) => {
                     let (lo, hi) = (lo.trim(), hi.trim());
                     if !lo.is_empty() {
-                        interval.lower = Some(Bound { version: Version::parse(lo), inclusive: open_incl });
+                        interval.lower = Some(Bound {
+                            version: Version::parse(lo),
+                            inclusive: open_incl,
+                        });
                     }
                     if !hi.is_empty() {
-                        interval.upper = Some(Bound { version: Version::parse(hi), inclusive: close_incl });
+                        interval.upper = Some(Bound {
+                            version: Version::parse(hi),
+                            inclusive: close_incl,
+                        });
                     }
                 }
                 None => {
                     let v = Version::parse(body.trim());
-                    interval.lower = Some(Bound { version: v.clone(), inclusive: true });
-                    interval.upper = Some(Bound { version: v, inclusive: true });
+                    interval.lower = Some(Bound {
+                        version: v.clone(),
+                        inclusive: true,
+                    });
+                    interval.upper = Some(Bound {
+                        version: v,
+                        inclusive: true,
+                    });
                 }
             }
             alternatives.push(interval);
             rest = &rest[end + 1..];
         }
         let any = alternatives.is_empty();
-        VersionReq { raw, syntax: RangeSyntax::Maven, alternatives, any }
+        VersionReq {
+            raw,
+            syntax: RangeSyntax::Maven,
+            alternatives,
+            any,
+        }
     }
 }
 
@@ -268,7 +325,9 @@ fn parse_fabric_one(s: &str) -> Option<Option<Interval>> {
         if ver == "*" || ver.eq_ignore_ascii_case("x") {
             continue;
         }
-        let wildcard = ver.split('.').position(|p| p == "x" || p == "X" || p == "*");
+        let wildcard = ver
+            .split('.')
+            .position(|p| p == "x" || p == "X" || p == "*");
         match (op, wildcard) {
             ("", Some(pos)) | ("=", Some(pos)) => {
                 let parts: Vec<&str> = ver.split('.').take(pos).collect();
@@ -293,7 +352,11 @@ fn parse_fabric_one(s: &str) -> Option<Option<Interval>> {
                     "~" => {
                         // ~1.2.3 → >=1.2.3 <1.3.0 ; ~1.2 → >=1.2 <1.3 ; ~1 → >=1 <2
                         let r = v.release().to_vec();
-                        let next = if r.len() >= 2 { vec![r[0], r[1] + 1] } else { vec![r.first().copied().unwrap_or(0) + 1] };
+                        let next = if r.len() >= 2 {
+                            vec![r[0], r[1] + 1]
+                        } else {
+                            vec![r.first().copied().unwrap_or(0) + 1]
+                        };
                         set_lower(&mut interval, v, true);
                         set_upper(&mut interval, version_from(&next, true), false);
                     }
@@ -324,7 +387,11 @@ fn parse_fabric_one(s: &str) -> Option<Option<Interval>> {
 /// An upper bound made from a release prefix. `pre_floor` makes it sort before every pre-release of that version, so
 /// `<1.21` also excludes `1.21-pre1`, as Fabric's `1.20.x` and `~1.20` intend.
 fn version_from(parts: &[u64], pre_floor: bool) -> Version {
-    let raw = parts.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(".");
+    let raw = parts
+        .iter()
+        .map(|p| p.to_string())
+        .collect::<Vec<_>>()
+        .join(".");
     let mut v = Version::parse(&raw);
     if pre_floor {
         v.pre = vec![PreId::Num(0)];
@@ -334,11 +401,17 @@ fn version_from(parts: &[u64], pre_floor: bool) -> Version {
 }
 
 fn set_lower(i: &mut Interval, v: Version, inclusive: bool) {
-    i.lower = Some(Bound { version: v, inclusive });
+    i.lower = Some(Bound {
+        version: v,
+        inclusive,
+    });
 }
 
 fn set_upper(i: &mut Interval, v: Version, inclusive: bool) {
-    i.upper = Some(Bound { version: v, inclusive });
+    i.upper = Some(Bound {
+        version: v,
+        inclusive,
+    });
 }
 
 fn split_op(term: &str) -> (&str, &str) {
@@ -362,8 +435,14 @@ mod tests {
     fn compares_releases_and_pre_releases() {
         assert_eq!(v("1.20.1").compare(&v("1.20")), Some(Ordering::Greater));
         assert_eq!(v("1.20").compare(&v("1.20.0")), Some(Ordering::Equal));
-        assert_eq!(v("0.15.0-beta.2").compare(&v("0.15.0")), Some(Ordering::Less));
-        assert_eq!(v("0.92.0+1.20.1").compare(&v("0.92.0")), Some(Ordering::Equal));
+        assert_eq!(
+            v("0.15.0-beta.2").compare(&v("0.15.0")),
+            Some(Ordering::Less)
+        );
+        assert_eq!(
+            v("0.92.0+1.20.1").compare(&v("0.92.0")),
+            Some(Ordering::Equal)
+        );
         assert_eq!(v("26.1.2").compare(&v("1.21.11")), Some(Ordering::Greater));
         assert_eq!(v("24w14a").compare(&v("1.20")), None);
         assert_eq!(v("mc1.20.1-0.5.3").compare(&v("1.0")), None);
@@ -397,6 +476,12 @@ mod tests {
         assert!(VersionReq::parse_maven("1.0").is_any());
         let r = VersionReq::parse_maven("[1.0,2.0),[3.0,)");
         assert!(r.matches(&v("3.1")) && !r.matches(&v("2.5")));
-        assert_eq!(VersionReq::parse_maven("[1.21.1,1.22)").lowest_version().unwrap().raw, "1.21.1");
+        assert_eq!(
+            VersionReq::parse_maven("[1.21.1,1.22)")
+                .lowest_version()
+                .unwrap()
+                .raw,
+            "1.21.1"
+        );
     }
 }

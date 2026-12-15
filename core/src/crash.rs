@@ -64,7 +64,8 @@ struct Rules {
 fn rules() -> &'static Rules {
     static R: OnceLock<Rules> = OnceLock::new();
     R.get_or_init(|| {
-        let file: RuleFile = serde_json::from_str(RULES).expect("rules/crash-rules.json is valid JSON");
+        let file: RuleFile =
+            serde_json::from_str(RULES).expect("rules/crash-rules.json is valid JSON");
         let mut rules = vec![];
         let mut broken = vec![];
         for def in file.rules {
@@ -76,7 +77,11 @@ fn rules() -> &'static Rules {
         let mut hints: Vec<(String, ClassHint)> = file.class_hints.into_iter().collect();
         // Longest package first, so `net.fabricmc.fabric` wins over `net.fabricmc`.
         hints.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
-        Rules { rules, hints, broken }
+        Rules {
+            rules,
+            hints,
+            broken,
+        }
     })
 }
 
@@ -182,18 +187,36 @@ macro_rules! lazy_re {
     };
 }
 
-lazy_re!(re_header, r"^\s*(?:Caused by: |Suppressed: |Exception in thread \x22[^\x22]*\x22 )?((?:[A-Za-z_$][\w$]*\.)+[A-Za-z_$][\w$]*(?:Exception|Error|Throwable|Failure|Exception\$[\w$]+))(?::\s?(.*))?$");
-lazy_re!(re_frame, r"^\s*at ([^\s(]+)\(([^)]*)\)(?:\s*~?\[([^\]]*)\])?");
+lazy_re!(
+    re_header,
+    r"^\s*(?:Caused by: |Suppressed: |Exception in thread \x22[^\x22]*\x22 )?((?:[A-Za-z_$][\w$]*\.)+[A-Za-z_$][\w$]*(?:Exception|Error|Throwable|Failure|Exception\$[\w$]+))(?::\s?(.*))?$"
+);
+lazy_re!(
+    re_frame,
+    r"^\s*at ([^\s(]+)\(([^)]*)\)(?:\s*~?\[([^\]]*)\])?"
+);
 lazy_re!(re_more, r"^\s*\.\.\. \d+ more");
-lazy_re!(re_handler, r"(?:handler|redirect|modify\w*|localvar|wrap\w*|constant|args|inject\w*)\$[a-z]{3}\d{3}\$([a-z][a-z0-9_\-]*)\$");
+lazy_re!(
+    re_handler,
+    r"(?:handler|redirect|modify\w*|localvar|wrap\w*|constant|args|inject\w*)\$[a-z]{3}\d{3}\$([a-z][a-z0-9_\-]*)\$"
+);
 lazy_re!(re_from_mod, r"from mod ([A-Za-z0-9_.\-]+)");
 lazy_re!(re_mixin_cfg, r"\(([\w.\-]+\.json)\)");
-lazy_re!(re_suspected, r"Suspected Mods?: ([^\n(]+?) \(([\w.\-]+)\), Version: (\S+)");
-lazy_re!(re_mod_section, r"(?m)^-- (?:MOD|Mod loading issue for:) ([\w.\-]+) --");
+lazy_re!(
+    re_suspected,
+    r"Suspected Mods?: ([^\n(]+?) \(([\w.\-]+)\), Version: (\S+)"
+);
+lazy_re!(
+    re_mod_section,
+    r"(?m)^-- (?:MOD|Mod loading issue for:) ([\w.\-]+) --"
+);
 lazy_re!(re_plexus_code, r"\bPLEXUS-[A-Z]+-\d{3}\b");
 
 fn cap<'a>(text: &'a str, pattern: &Regex, group: usize) -> Option<&'a str> {
-    pattern.captures(text).and_then(|c| c.get(group)).map(|m| m.as_str().trim())
+    pattern
+        .captures(text)
+        .and_then(|c| c.get(group))
+        .map(|m| m.as_str().trim())
 }
 
 fn env_of(text: &str) -> Env {
@@ -202,7 +225,9 @@ fn env_of(text: &str) -> Env {
         "crash-report"
     } else if text.contains("A fatal error has been detected by the Java Runtime Environment") {
         "jvm-crash"
-    } else if text.lines().take(400).any(|l| l.contains("/INFO]") || l.contains("/WARN]") || l.contains("[main/") || l.contains("INFO:")) {
+    } else if text.lines().take(400).any(|l| {
+        l.contains("/INFO]") || l.contains("/WARN]") || l.contains("[main/") || l.contains("INFO:")
+    }) {
         "log"
     } else {
         "unknown"
@@ -233,17 +258,31 @@ fn env_of(text: &str) -> Env {
         ("neoforge", r"NeoForge: net\.neoforged:([\w.\-+]+)"),
         ("forge", r"Forge: net\.minecraftforge:([\w.\-+]+)"),
         ("quilt", r"Quilt Loader Version: ([\w.\-+]+)"),
-        ("fabric", r"Fabric Loader Version: ([\w.\-+]+)|fabricloader:? ([0-9][\w.\-+]+)"),
+        (
+            "fabric",
+            r"Fabric Loader Version: ([\w.\-+]+)|fabricloader:? ([0-9][\w.\-+]+)",
+        ),
     ];
     for (name, p) in loaders {
         if let Some(c) = re(p).captures(text) {
             env.loader = name.into();
-            env.loader_version = c.iter().skip(1).flatten().next().map(|m| m.as_str().to_string()).unwrap_or_default();
+            env.loader_version = c
+                .iter()
+                .skip(1)
+                .flatten()
+                .next()
+                .map(|m| m.as_str().to_string())
+                .unwrap_or_default();
             break;
         }
     }
     if env.loader.is_empty() {
-        let brand = cap(text, &re(r"(?:Client|Server) brand changed to '([^']+)'"), 1).unwrap_or("");
+        let brand = cap(
+            text,
+            &re(r"(?:Client|Server) brand changed to '([^']+)'"),
+            1,
+        )
+        .unwrap_or("");
         for l in ["neoforge", "forge", "quilt", "fabric"] {
             if brand.to_ascii_lowercase().contains(l) {
                 env.loader = l.into();
@@ -264,7 +303,9 @@ fn env_of(text: &str) -> Env {
             }
         }
     }
-    env.plexus = text.contains("dev.plexusmodloader") || text.contains("Plexus Mod Loader") || re_plexus_code().is_match(text);
+    env.plexus = text.contains("dev.plexusmodloader")
+        || text.contains("Plexus Mod Loader")
+        || re_plexus_code().is_match(text);
     if env.plexus {
         env.loader = "plexus".into();
     }
@@ -302,24 +343,50 @@ fn env_of(text: &str) -> Env {
         ""
     }
     .into();
-    env.description = cap(text, &re(r"(?m)^Description: (.+)$"), 1).unwrap_or("").chars().take(300).collect();
+    env.description = cap(text, &re(r"(?m)^Description: (.+)$"), 1)
+        .unwrap_or("")
+        .chars()
+        .take(300)
+        .collect();
     env
 }
 
 const SKIP_IDS: &[&str] = &[
-    "minecraft", "java", "fabricloader", "fabric-loader", "forge", "neoforge", "fml", "javafml", "lowcodefml",
-    "quilt_loader", "quilt_base", "mixinextras", "plexus", "mixin", "mcp", "connector", "connectormod",
+    "minecraft",
+    "java",
+    "fabricloader",
+    "fabric-loader",
+    "forge",
+    "neoforge",
+    "fml",
+    "javafml",
+    "lowcodefml",
+    "quilt_loader",
+    "quilt_base",
+    "mixinextras",
+    "plexus",
+    "mixin",
+    "mcp",
+    "connector",
+    "connectormod",
 ];
 
 /// Guesses a mod id from a jar file name: `blockus-2.7.21+1.20.1_mapped_srg_1.20.1.jar` → `blockus`.
 fn jar_id_guess(jar: &str) -> String {
     let name = jar.rsplit(['/', '\\']).next().unwrap_or(jar);
     let name = name.split('%').next().unwrap_or(name);
-    let stem = name.strip_suffix(".jar").or_else(|| name.strip_suffix(".zip")).unwrap_or(name);
+    let stem = name
+        .strip_suffix(".jar")
+        .or_else(|| name.strip_suffix(".zip"))
+        .unwrap_or(name);
     let b = stem.as_bytes();
     let mut end = stem.len();
     for i in 0..b.len() {
-        if (b[i] == b'-' || b[i] == b'_' || b[i] == b'+') && b.get(i + 1).is_some_and(|c| c.is_ascii_digit() || *c == b'v' && b.get(i + 2).is_some_and(u8::is_ascii_digit)) {
+        if (b[i] == b'-' || b[i] == b'_' || b[i] == b'+')
+            && b.get(i + 1).is_some_and(|c| {
+                c.is_ascii_digit() || *c == b'v' && b.get(i + 2).is_some_and(u8::is_ascii_digit)
+            })
+        {
             end = i;
             break;
         }
@@ -327,7 +394,15 @@ fn jar_id_guess(jar: &str) -> String {
     let base = &stem[..end];
     let base = base.trim_end_matches(['-', '_', '.']);
     let lower = base.to_ascii_lowercase();
-    for suffix in ["-fabric", "-forge", "-neoforge", "-quilt", "-mc", "_fabric", "_forge"] {
+    for suffix in [
+        "-fabric",
+        "-forge",
+        "-neoforge",
+        "-quilt",
+        "-mc",
+        "_fabric",
+        "_forge",
+    ] {
         if let Some(x) = lower.strip_suffix(suffix) {
             if !x.is_empty() {
                 return x.to_string();
@@ -344,7 +419,11 @@ fn listed_mods(text: &str) -> Vec<ListedMod> {
         if id.is_empty() || SKIP_IDS.contains(&id) || out.iter().any(|m| m.id == id) {
             return;
         }
-        out.push(ListedMod { id: id.into(), version: version.trim().into(), file: file.trim().into() });
+        out.push(ListedMod {
+            id: id.into(),
+            version: version.trim().into(),
+            file: file.trim().into(),
+        });
     };
     let lines: Vec<&str> = text.lines().collect();
     let fabric_list = re(r"Loading \d+ mods:\s*$");
@@ -388,7 +467,12 @@ fn listed_mods(text: &str) -> Vec<ListedMod> {
             } else if cols.len() >= 5 {
                 // Quilt table: | index | name | id | version | ...
                 let c: Vec<&str> = cols.iter().copied().filter(|s| !s.is_empty()).collect();
-                if c.len() >= 4 && c[0].chars().all(|ch| ch.is_ascii_digit()) && c[2].chars().all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || "_-.".contains(ch)) {
+                if c.len() >= 4
+                    && c[0].chars().all(|ch| ch.is_ascii_digit())
+                    && c[2].chars().all(|ch| {
+                        ch.is_ascii_lowercase() || ch.is_ascii_digit() || "_-.".contains(ch)
+                    })
+                {
                     push(c[2], c[3], "", &mut out);
                 }
             }
@@ -443,7 +527,13 @@ fn parse_frame(l: &str) -> Option<RawFrame> {
     if let Some(p) = jar.rfind(['/', '\\']) {
         jar = jar[p + 1..].to_string();
     }
-    Some(RawFrame { module_mod, class, method, source: c[2].to_string(), jar })
+    Some(RawFrame {
+        module_mod,
+        class,
+        method,
+        source: c[2].to_string(),
+        jar,
+    })
 }
 
 fn traces(text: &str) -> Vec<Vec<RawThrowable>> {
@@ -458,7 +548,11 @@ fn traces(text: &str) -> Vec<Vec<RawThrowable>> {
             let mut j = i + 1;
             let mut message = c.get(2).map(|m| m.as_str().to_string()).unwrap_or_default();
             let mut extra = 0;
-            while j < lines.len() && extra < 30 && re_frame().captures(lines[j]).is_none() && re_header().captures(lines[j]).is_none() {
+            while j < lines.len()
+                && extra < 30
+                && re_frame().captures(lines[j]).is_none()
+                && re_header().captures(lines[j]).is_none()
+            {
                 if !lines[j].trim().is_empty() {
                     if message.len() < 4000 {
                         message.push('\n');
@@ -486,7 +580,12 @@ fn traces(text: &str) -> Vec<Vec<RawThrowable>> {
                 }
                 j += 1;
             }
-            cur.push(RawThrowable { class: c[1].to_string(), message: message.trim().to_string(), frames, line: i });
+            cur.push(RawThrowable {
+                class: c[1].to_string(),
+                message: message.trim().to_string(),
+                frames,
+                line: i,
+            });
             i = j;
             continue;
         }
@@ -513,7 +612,11 @@ fn pick_trace<'a>(text: &str, all: &'a [Vec<RawThrowable>]) -> Option<&'a Vec<Ra
     let serious = |t: &Vec<RawThrowable>| {
         let from = t[0].line.saturating_sub(3);
         lines[from..=t[0].line].iter().any(|l| {
-            l.contains("ERROR") || l.contains("FATAL") || l.contains("Exception in thread") || l.contains("crash") || l.contains("Crash")
+            l.contains("ERROR")
+                || l.contains("FATAL")
+                || l.contains("Exception in thread")
+                || l.contains("crash")
+                || l.contains("Crash")
         })
     };
     all.iter().rev().find(|t| serious(t)).or_else(|| all.last())
@@ -530,7 +633,10 @@ impl Scores {
         if key.is_empty() || SKIP_IDS.contains(&key) {
             return;
         }
-        let e = self.map.entry(key.to_string()).or_insert((0, vec![], String::new()));
+        let e = self
+            .map
+            .entry(key.to_string())
+            .or_insert((0, vec![], String::new()));
         e.0 += points;
         if !e.1.iter().any(|r| r == reason) {
             e.1.push(reason.to_string());
@@ -542,16 +648,60 @@ impl Scores {
 }
 
 const LIBRARY_PREFIXES: &[&str] = &[
-    "java.", "javax.", "jdk.", "sun.", "com.sun.", "net.minecraft.", "com.mojang.", "net.fabricmc.loader.",
-    "net.fabricmc.api.", "net.fabricmc.devlaunchinjector.", "org.spongepowered.", "cpw.mods.", "net.minecraftforge.fml.",
-    "net.minecraftforge.eventbus.", "net.minecraftforge.common.", "net.minecraftforge.client.", "net.minecraftforge.server.",
-    "net.minecraftforge.registries.", "net.minecraftforge.network.", "net.minecraftforge.event.", "net.minecraftforge.forge.",
-    "net.minecraftforge.securemodules.", "net.minecraftforge.bootstrap.", "net.neoforged.fml.", "net.neoforged.bus.",
-    "net.neoforged.neoforge.", "net.neoforged.neoforgespi.", "org.quiltmc.loader.", "dev.plexusmodloader.",
-    "com.google.", "org.apache.", "io.netty.", "it.unimi.", "org.lwjgl.", "com.llamalad7.mixinextras.", "org.objectweb.",
-    "org.slf4j.", "kotlin.", "scala.", "org.jetbrains.", "com.electronwill.", "org.openjdk.", "MC-BOOTSTRAP",
-    "net.minecraftforge.coremod.", "org.joml.", "oshi.", "com.ibm.", "org.jline.", "org.yaml.", "com.typesafe.",
-    "net.fabricmc.fabric.impl.base.", "org.quiltmc.qsl.base.", "Knot", "net.neoforged.coremod.",
+    "java.",
+    "javax.",
+    "jdk.",
+    "sun.",
+    "com.sun.",
+    "net.minecraft.",
+    "com.mojang.",
+    "net.fabricmc.loader.",
+    "net.fabricmc.api.",
+    "net.fabricmc.devlaunchinjector.",
+    "org.spongepowered.",
+    "cpw.mods.",
+    "net.minecraftforge.fml.",
+    "net.minecraftforge.eventbus.",
+    "net.minecraftforge.common.",
+    "net.minecraftforge.client.",
+    "net.minecraftforge.server.",
+    "net.minecraftforge.registries.",
+    "net.minecraftforge.network.",
+    "net.minecraftforge.event.",
+    "net.minecraftforge.forge.",
+    "net.minecraftforge.securemodules.",
+    "net.minecraftforge.bootstrap.",
+    "net.neoforged.fml.",
+    "net.neoforged.bus.",
+    "net.neoforged.neoforge.",
+    "net.neoforged.neoforgespi.",
+    "org.quiltmc.loader.",
+    "dev.plexusmodloader.",
+    "com.google.",
+    "org.apache.",
+    "io.netty.",
+    "it.unimi.",
+    "org.lwjgl.",
+    "com.llamalad7.mixinextras.",
+    "org.objectweb.",
+    "org.slf4j.",
+    "kotlin.",
+    "scala.",
+    "org.jetbrains.",
+    "com.electronwill.",
+    "org.openjdk.",
+    "MC-BOOTSTRAP",
+    "net.minecraftforge.coremod.",
+    "org.joml.",
+    "oshi.",
+    "com.ibm.",
+    "org.jline.",
+    "org.yaml.",
+    "com.typesafe.",
+    "net.fabricmc.fabric.impl.base.",
+    "org.quiltmc.qsl.base.",
+    "Knot",
+    "net.neoforged.coremod.",
 ];
 
 fn is_library(class: &str) -> bool {
@@ -564,11 +714,51 @@ fn library_jar(jar: &str) -> bool {
         return true;
     }
     const LIBS: &[&str] = &[
-        "client-intermediary", "server-intermediary", "intermediary", "minecraft", "client.jar", "server.jar", "client-",
-        "server-", "fabric-loader", "quilt-loader", "forge-", "fmlloader", "fmlcore", "javafmllanguage", "modlauncher",
-        "securejarhandler", "bootstraplauncher", "eventbus", "mixin", "sponge-mixin", "neoforge-", "loader-", "lwjgl",
-        "guava", "datafixerupper", "authlib", "netty", "log4j", "gson", "jopt", "brigadier", "fastutil", "slf4j", "asm",
-        "commons-", "jtracy", "joml", "oshi", "plexus", "named", "srg", "unpacked", "patched", "merged", "mapped",
+        "client-intermediary",
+        "server-intermediary",
+        "intermediary",
+        "minecraft",
+        "client.jar",
+        "server.jar",
+        "client-",
+        "server-",
+        "fabric-loader",
+        "quilt-loader",
+        "forge-",
+        "fmlloader",
+        "fmlcore",
+        "javafmllanguage",
+        "modlauncher",
+        "securejarhandler",
+        "bootstraplauncher",
+        "eventbus",
+        "mixin",
+        "sponge-mixin",
+        "neoforge-",
+        "loader-",
+        "lwjgl",
+        "guava",
+        "datafixerupper",
+        "authlib",
+        "netty",
+        "log4j",
+        "gson",
+        "jopt",
+        "brigadier",
+        "fastutil",
+        "slf4j",
+        "asm",
+        "commons-",
+        "jtracy",
+        "joml",
+        "oshi",
+        "plexus",
+        "named",
+        "srg",
+        "unpacked",
+        "patched",
+        "merged",
+        "mapped",
     ];
     LIBS.iter().any(|p| j.starts_with(p))
 }
@@ -580,9 +770,13 @@ fn mod_for_package<'a>(class: &str, jars: &'a [JarReport]) -> Option<(&'a str, &
     };
     let mut best: Option<(&str, &str, usize)> = None;
     for j in jars {
-        let Some(m) = j.top_mods().next() else { continue };
+        let Some(m) = j.top_mods().next() else {
+            continue;
+        };
         for p in &j.packages {
-            if (pkg == *p || pkg.starts_with(&format!("{p}/"))) && best.map(|b| p.len() > b.2).unwrap_or(true) {
+            if (pkg == *p || pkg.starts_with(&format!("{p}/")))
+                && best.map(|b| p.len() > b.2).unwrap_or(true)
+            {
                 best = Some((m.id.as_str(), j.file.as_str(), p.len()));
             }
         }
@@ -591,7 +785,14 @@ fn mod_for_package<'a>(class: &str, jars: &'a [JarReport]) -> Option<(&'a str, &
 }
 
 fn hint_for(class: &str) -> Option<&'static ClassHint> {
-    rules().hints.iter().find(|(p, _)| class.starts_with(p.as_str()) && (class.len() == p.len() || class[p.len()..].starts_with('.'))).map(|(_, h)| h)
+    rules()
+        .hints
+        .iter()
+        .find(|(p, _)| {
+            class.starts_with(p.as_str())
+                && (class.len() == p.len() || class[p.len()..].starts_with('.'))
+        })
+        .map(|(_, h)| h)
 }
 
 fn mod_for_jar<'a>(jar: &str, jars: &'a [JarReport]) -> Option<&'a JarReport> {
@@ -601,7 +802,12 @@ fn mod_for_jar<'a>(jar: &str, jars: &'a [JarReport]) -> Option<&'a JarReport> {
 fn mod_for_config<'a>(config: &str, jars: &'a [JarReport]) -> Option<String> {
     for j in jars {
         if j.mixins.configs.iter().any(|c| c == config) {
-            if let Some(t) = j.mixins.touches.iter().find(|t| t.config == config && !t.mod_id.is_empty()) {
+            if let Some(t) = j
+                .mixins
+                .touches
+                .iter()
+                .find(|t| t.config == config && !t.mod_id.is_empty())
+            {
                 return Some(t.mod_id.clone());
             }
             return j.top_mods().next().map(|m| m.id.clone());
@@ -612,7 +818,21 @@ fn mod_for_config<'a>(config: &str, jars: &'a [JarReport]) -> Option<String> {
 
 fn config_guess(config: &str) -> String {
     let mut s = config.trim_end_matches(".json").to_string();
-    for suffix in [".mixins", ".mixin", "-mixins", "_mixins", ".client", ".common", ".fabric", ".forge", ".neoforge", ".compat", "-common", "-fabric", "-forge"] {
+    for suffix in [
+        ".mixins",
+        ".mixin",
+        "-mixins",
+        "_mixins",
+        ".client",
+        ".common",
+        ".fabric",
+        ".forge",
+        ".neoforge",
+        ".compat",
+        "-common",
+        "-fabric",
+        "-forge",
+    ] {
         if let Some(p) = s.find(suffix) {
             s.truncate(p);
         }
@@ -628,11 +848,23 @@ fn ko_phrases(s: &str) -> String {
     static RULES: OnceLock<Vec<(Regex, &'static str)>> = OnceLock::new();
     let rules = RULES.get_or_init(|| {
         [
-            (r"^Install ([\w.\-]+), (?:any version)\.?$", "$1 설치 (모든 버전)"),
-            (r"^Install ([\w.\-]+), version (\S+) or later\.?$", "$1 설치 ($2 이상)"),
-            (r"^Install ([\w.\-]+), version (\S+) or earlier\.?$", "$1 설치 ($2 이하)"),
+            (
+                r"^Install ([\w.\-]+), (?:any version)\.?$",
+                "$1 설치 (모든 버전)",
+            ),
+            (
+                r"^Install ([\w.\-]+), version (\S+) or later\.?$",
+                "$1 설치 ($2 이상)",
+            ),
+            (
+                r"^Install ([\w.\-]+), version (\S+) or earlier\.?$",
+                "$1 설치 ($2 이하)",
+            ),
             (r"^Install ([\w.\-]+), version (\S+?)\.?$", "$1 설치 ($2)"),
-            (r"^Replace (.+?) with ([\w.\-]+), version (\S+?)\.?$", "$1을(를) $2 $3(으)로 바꾸기"),
+            (
+                r"^Replace (.+?) with ([\w.\-]+), version (\S+?)\.?$",
+                "$1을(를) $2 $3(으)로 바꾸기",
+            ),
             (r"^Remove (.+?)\.?$", "$1 빼기"),
             (r"\bany version\b", "모든 버전"),
             (r"\bversion (\S+) or later\b", "$1 이상"),
@@ -710,7 +942,10 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
         let mut mods_hit: Vec<String> = vec![];
         let mut first_caps: Option<Vec<String>> = None;
         for c in rx.captures_iter(text) {
-            let caps: Vec<String> = c.iter().map(|m| m.map(|m| short(m.as_str().trim(), 240)).unwrap_or_default()).collect();
+            let caps: Vec<String> = c
+                .iter()
+                .map(|m| m.map(|m| short(m.as_str().trim(), 240)).unwrap_or_default())
+                .collect();
             if let Some(g) = def.r#mod {
                 if let Some(id) = caps.get(g).filter(|s| !s.is_empty()) {
                     if !mods_hit.contains(id) {
@@ -719,7 +954,10 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
                 }
             }
             if let Some(t) = &def.item {
-                let it = Text { en: fill(&t.en, &caps, &[]), ko: ko_phrases(&fill(&t.ko, &caps, &[])) };
+                let it = Text {
+                    en: fill(&t.en, &caps, &[]),
+                    ko: ko_phrases(&fill(&t.ko, &caps, &[])),
+                };
                 if !it.en.is_empty() && !items.iter().any(|x| x.en == it.en) {
                     items.push(it);
                 }
@@ -734,8 +972,16 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
         let Some(caps) = first_caps else { continue };
         let mut extra: Vec<(&str, String)> = vec![];
         if def.id == "java-too-old" {
-            let need = caps.get(1).and_then(|s| s.parse::<u32>().ok()).map(|v| v.saturating_sub(44)).unwrap_or(0);
-            let have = caps.get(2).and_then(|s| s.parse::<u32>().ok()).map(|v| v.saturating_sub(44)).unwrap_or(0);
+            let need = caps
+                .get(1)
+                .and_then(|s| s.parse::<u32>().ok())
+                .map(|v| v.saturating_sub(44))
+                .unwrap_or(0);
+            let have = caps
+                .get(2)
+                .and_then(|s| s.parse::<u32>().ok())
+                .map(|v| v.saturating_sub(44))
+                .unwrap_or(0);
             extra.push(("need", need.to_string()));
             extra.push(("have", have.to_string()));
         }
@@ -747,9 +993,18 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
         findings.push(Finding {
             rule: def.id.clone(),
             severity: def.severity.clone(),
-            title: Text { en: fill(&def.title.en, &caps, &extra), ko: fill(&def.title.ko, &caps, &extra) },
-            explain: Text { en: fill(&def.explain.en, &caps, &extra), ko: fill(&def.explain.ko, &caps, &extra) },
-            fix: Text { en: fill(&def.fix.en, &caps, &extra), ko: fill(&def.fix.ko, &caps, &extra) },
+            title: Text {
+                en: fill(&def.title.en, &caps, &extra),
+                ko: fill(&def.title.ko, &caps, &extra),
+            },
+            explain: Text {
+                en: fill(&def.explain.en, &caps, &extra),
+                ko: fill(&def.explain.ko, &caps, &extra),
+            },
+            fix: Text {
+                en: fill(&def.fix.en, &caps, &extra),
+                ko: fill(&def.fix.ko, &caps, &extra),
+            },
             items,
             mods: mods_hit,
         });
@@ -757,10 +1012,21 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
     // Specific findings make generic ones noise.
     let has = |id: &str, f: &Vec<Finding>| f.iter().any(|x| x.rule == id);
     let mut drop: Vec<&str> = vec![];
-    if has("fabric-missing-dep", &findings) || has("fabric-wrong-version", &findings) || has("forge-missing-dep", &findings) {
-        drop.extend(["class-not-found", "no-such-method", "no-such-field", "fabric-entrypoint"]);
+    if has("fabric-missing-dep", &findings)
+        || has("fabric-wrong-version", &findings)
+        || has("forge-missing-dep", &findings)
+    {
+        drop.extend([
+            "class-not-found",
+            "no-such-method",
+            "no-such-field",
+            "fabric-entrypoint",
+        ]);
     }
-    if has("mixin-apply", &findings) || has("mixin-injection", &findings) || has("mixin-redirect-conflict", &findings) {
+    if has("mixin-apply", &findings)
+        || has("mixin-injection", &findings)
+        || has("mixin-redirect-conflict", &findings)
+    {
         drop.push("mixin-generic");
     }
     if has("java-too-old", &findings) {
@@ -771,7 +1037,9 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
     }
     findings.retain(|f| !drop.contains(&f.rule.as_str()));
     // Class-not-found: name the library the class belongs to.
-    for f in findings.iter_mut().filter(|f| f.rule == "class-not-found" || f.rule == "no-such-method" || f.rule == "no-such-field") {
+    for f in findings.iter_mut().filter(|f| {
+        f.rule == "class-not-found" || f.rule == "no-such-method" || f.rule == "no-such-field"
+    }) {
         for it in f.items.iter_mut() {
             let text = it.en.replace('/', ".");
             let class = text
@@ -782,9 +1050,13 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
                 .next()
                 .unwrap_or("")
                 .to_string();
-            let owner = mod_for_package(&class, jars).map(|(id, _)| id.to_string()).or_else(|| {
-                hint_for(&class).filter(|h| h.kind != "loader").map(|h| h.name.clone())
-            });
+            let owner = mod_for_package(&class, jars)
+                .map(|(id, _)| id.to_string())
+                .or_else(|| {
+                    hint_for(&class)
+                        .filter(|h| h.kind != "loader")
+                        .map(|h| h.name.clone())
+                });
             if let Some(o) = owner {
                 it.en = format!("{} (from {o})", it.en);
                 it.ko = format!("{} ({o}의 것)", it.ko);
@@ -815,7 +1087,7 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
         let mut frames_out: Vec<Frame> = vec![];
         let mut seen_frames = 0usize;
         let mut ordered: Vec<(&RawFrame, bool)> = root.frames.iter().map(|f| (f, true)).collect();
-        if root.frames.len() < 6 {
+        if root.frames.len() < 6 && trace.len() > 1 {
             ordered.extend(trace[0].frames.iter().map(|f| (f, false)));
         }
         // Mod ids that this report already names: listed mods, Mixin handler owners and rule hits.
@@ -831,10 +1103,12 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
         known_ids.retain(|id| id.len() >= 4 && !SKIP_IDS.contains(&id.as_str()));
         let by_segment = |class: &str| -> Option<String> {
             let segs: Vec<&str> = class.split('.').collect();
-            segs.iter().take(segs.len().saturating_sub(1)).find_map(|s| {
-                let s = s.to_ascii_lowercase();
-                known_ids.iter().find(|id| **id == s).cloned()
-            })
+            segs.iter()
+                .take(segs.len().saturating_sub(1))
+                .find_map(|s| {
+                    let s = s.to_ascii_lowercase();
+                    known_ids.iter().find(|id| **id == s).cloned()
+                })
         };
         let mut top_scored = 0;
         for (f, in_root) in &ordered {
@@ -846,7 +1120,11 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
                 owner = h.clone();
                 scores.add(h, if *in_root { 6 } else { 3 }, "mixin-handler", "");
             }
-            if owner.is_empty() && !f.module_mod.is_empty() && !SKIP_IDS.contains(&f.module_mod.as_str()) && f.module_mod != "minecraft" {
+            if owner.is_empty()
+                && !f.module_mod.is_empty()
+                && !SKIP_IDS.contains(&f.module_mod.as_str())
+                && f.module_mod != "minecraft"
+            {
                 owner = f.module_mod.clone();
             }
             if owner.is_empty() && !is_library(&f.class) {
@@ -855,7 +1133,11 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
                     owner_file = file.into();
                 } else if let Some(h) = hint_for(&f.class) {
                     if h.kind != "loader" {
-                        owner = if h.id.is_empty() { h.name.clone() } else { h.id.clone() };
+                        owner = if h.id.is_empty() {
+                            h.name.clone()
+                        } else {
+                            h.id.clone()
+                        };
                     }
                 } else if let Some(id) = by_segment(&f.class) {
                     owner = id;
@@ -869,21 +1151,42 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
                     }
                 } else {
                     let guess = jar_id_guess(&f.jar);
-                    owner = if guess.is_empty() { f.jar.clone() } else { guess };
+                    owner = if guess.is_empty() {
+                        f.jar.clone()
+                    } else {
+                        guess
+                    };
                     owner_file = f.jar.clone();
                 }
             }
             if !owner.is_empty() && handler.is_none() {
-                let points = if *in_root && top_scored < 3 { 5 - top_scored as u32 } else if *in_root { 2 } else { 1 };
-                let reason = if *in_root && top_scored < 3 { "top-frame" } else { "stack-frame" };
+                let points = if *in_root && top_scored < 3 {
+                    5 - top_scored as u32
+                } else if *in_root {
+                    2
+                } else {
+                    1
+                };
+                let reason = if *in_root && top_scored < 3 {
+                    "top-frame"
+                } else {
+                    "stack-frame"
+                };
                 if *in_root {
                     top_scored += 1;
                 }
                 scores.add(&owner, points, reason, &owner_file);
             }
             if frames_out.len() < 14 {
-                let src = if f.source.is_empty() { String::new() } else { format!("({})", f.source) };
-                frames_out.push(Frame { text: format!("{}.{}{}", f.class, f.method, src), owner });
+                let src = if f.source.is_empty() {
+                    String::new()
+                } else {
+                    format!("({})", f.source)
+                };
+                frames_out.push(Frame {
+                    text: format!("{}.{}{}", f.class, f.method, src),
+                    owner,
+                });
             }
         }
         // Handlers anywhere in the chosen trace.
@@ -895,7 +1198,13 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
             }
         }
         exception = Some(Exception {
-            chain: trace.iter().map(|t| Throwable { class: t.class.clone(), message: short(&t.message, 1200) }).collect(),
+            chain: trace
+                .iter()
+                .map(|t| Throwable {
+                    class: t.class.clone(),
+                    message: short(&t.message, 1200),
+                })
+                .collect(),
             frames: frames_out,
             more_frames: seen_frames.saturating_sub(14),
         });
@@ -906,7 +1215,12 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
         scores.add(&c[1], 4, "named-by-loader", "");
     }
     if let Some(pos) = text.find("Mixins in Stacktrace:") {
-        let block: String = text[pos..].lines().skip(1).take_while(|l| l.starts_with('\t') || l.starts_with(' ')).collect::<Vec<_>>().join("\n");
+        let block: String = text[pos..]
+            .lines()
+            .skip(1)
+            .take_while(|l| l.starts_with('\t') || l.starts_with(' '))
+            .collect::<Vec<_>>()
+            .join("\n");
         for c in re_mixin_cfg().captures_iter(&block) {
             let id = mod_for_config(&c[1], jars).unwrap_or_else(|| config_guess(&c[1]));
             scores.add(&id, 2, "mixin-in-stack", "");
@@ -938,20 +1252,32 @@ pub fn analyze_crash(input: &str, jars: &[JarReport]) -> CrashReport {
                     }
                 }
             }
-            Suspect { id, name, file, score, reasons }
+            Suspect {
+                id,
+                name,
+                file,
+                score,
+                reasons,
+            }
         })
         .filter(|s| !s.id.starts_with("fabric-") || s.score >= 6)
         .collect();
     suspects.sort_by(|a, b| b.score.cmp(&a.score).then(a.id.cmp(&b.id)));
     suspects.truncate(6);
 
-    let mut plexus_codes: Vec<String> = re_plexus_code().find_iter(text).map(|m| m.as_str().to_string()).collect();
+    let mut plexus_codes: Vec<String> = re_plexus_code()
+        .find_iter(text)
+        .map(|m| m.as_str().to_string())
+        .collect();
     plexus_codes.sort();
     plexus_codes.dedup();
 
     let plexus_hint = !env.plexus
-        && (findings.iter().any(|f| f.rule == "fabric-mod-on-forge" || f.rule == "not-valid-mod-file")
-            || (matches!(env.loader.as_str(), "forge" | "neoforge") && (text.contains("fabric.mod.json") || text.contains("Sinytra Connector")))
+        && (findings
+            .iter()
+            .any(|f| f.rule == "fabric-mod-on-forge" || f.rule == "not-valid-mod-file")
+            || (matches!(env.loader.as_str(), "forge" | "neoforge")
+                && (text.contains("fabric.mod.json") || text.contains("Sinytra Connector")))
             || (matches!(env.loader.as_str(), "fabric" | "quilt") && text.contains("mods.toml")));
 
     CrashReport {
@@ -984,9 +1310,18 @@ Caused by: java.lang.NoSuchMethodError: 'void com.terraformersmc.terraform.sign.
         let r = analyze_crash(log, &[]);
         assert_eq!(r.env.loader, "forge");
         assert!(r.plexus_hint);
-        assert_eq!(r.suspects.len(), 1, "{:?}", r.suspects.iter().map(|s| &s.id).collect::<Vec<_>>());
+        assert_eq!(
+            r.suspects.len(),
+            1,
+            "{:?}",
+            r.suspects.iter().map(|s| &s.id).collect::<Vec<_>>()
+        );
         assert_eq!(r.suspects[0].id, "woodmod");
-        let nsm = r.findings.iter().find(|f| f.rule == "no-such-method").expect("no-such-method");
+        let nsm = r
+            .findings
+            .iter()
+            .find(|f| f.rule == "no-such-method")
+            .expect("no-such-method");
         assert!(nsm.items[0].en.contains("Terraform API"));
     }
 
@@ -1010,18 +1345,33 @@ Caused by: java.lang.IllegalArgumentException: Cannot assign shadow shader\n\
 
     #[test]
     fn korean_version_phrases() {
-        assert_eq!(ko_phrases("Install foo, version 1.2 or later."), "foo 설치 (1.2 이상)");
-        assert_eq!(ko_phrases("A에 b가 필요해요 (any version)"), "A에 b가 필요해요 (모든 버전)");
+        assert_eq!(
+            ko_phrases("Install foo, version 1.2 or later."),
+            "foo 설치 (1.2 이상)"
+        );
+        assert_eq!(
+            ko_phrases("A에 b가 필요해요 (any version)"),
+            "A에 b가 필요해요 (모든 버전)"
+        );
     }
 
     #[test]
     fn jar_names_to_ids() {
-        assert_eq!(jar_id_guess("blockus-2.7.21+1.20.1_mapped_srg_1.20.1.jar"), "blockus");
-        assert_eq!(jar_id_guess("Connector-1.0.0-beta.49+1.20.1.jar"), "connector");
+        assert_eq!(
+            jar_id_guess("blockus-2.7.21+1.20.1_mapped_srg_1.20.1.jar"),
+            "blockus"
+        );
+        assert_eq!(
+            jar_id_guess("Connector-1.0.0-beta.49+1.20.1.jar"),
+            "connector"
+        );
         assert_eq!(jar_id_guess("sodium-fabric-0.5.11+mc1.21.jar"), "sodium");
         assert_eq!(jar_id_guess("create-1.20.1-0.5.1.f.jar"), "create");
         assert_eq!(jar_id_guess("jei_1.20.1-15.2.0.27.jar"), "jei");
-        assert_eq!(jar_id_guess("Xaeros_Minimap_24.0.3_Forge_1.20.jar"), "xaeros_minimap");
+        assert_eq!(
+            jar_id_guess("Xaeros_Minimap_24.0.3_Forge_1.20.jar"),
+            "xaeros_minimap"
+        );
     }
 
     #[test]
@@ -1044,7 +1394,11 @@ More details:\n\
         let r = analyze_crash(log, &[]);
         assert_eq!(r.env.minecraft, "1.20.1");
         assert_eq!(r.env.loader, "fabric");
-        let f = r.findings.iter().find(|f| f.rule == "fabric-missing-dep").expect("finding");
+        let f = r
+            .findings
+            .iter()
+            .find(|f| f.rule == "fabric-missing-dep")
+            .expect("finding");
         assert_eq!(f.mods, vec!["sodium-extra"]);
         assert!(f.items[0].en.contains("fabric-api"), "{:?}", f.items);
         assert!(r.findings.iter().any(|f| f.rule == "fabric-solution"));
@@ -1055,8 +1409,16 @@ More details:\n\
     fn java_class_version() {
         let log = "java.lang.UnsupportedClassVersionError: foo/Bar has been compiled by a more recent version of the Java Runtime (class file version 65.0), this version of the Java Runtime only recognizes class file versions up to 61.0\n\tat java.base/java.lang.ClassLoader.defineClass1(Native Method)\n";
         let r = analyze_crash(log, &[]);
-        let f = r.findings.iter().find(|f| f.rule == "java-too-old").unwrap();
-        assert!(f.explain.en.contains("Java 21") && f.explain.en.contains("Java 17"), "{}", f.explain.en);
+        let f = r
+            .findings
+            .iter()
+            .find(|f| f.rule == "java-too-old")
+            .unwrap();
+        assert!(
+            f.explain.en.contains("Java 21") && f.explain.en.contains("Java 17"),
+            "{}",
+            f.explain.en
+        );
     }
 
     #[test]
@@ -1082,5 +1444,13 @@ java.lang.NullPointerException: Cannot invoke \"Object.toString()\" because \"x\
         let log = "[main/ERROR]: crash\njava.lang.IllegalStateException: boom\n\tat net.minecraft.class_310.handler$zza000$fancymod$onTick(class_310.java:12) ~[client-intermediary.jar:?]\n\tat net.minecraft.class_310.method_1574(class_310.java:9) ~[client-intermediary.jar:?]\n";
         let r = analyze_crash(log, &[]);
         assert_eq!(r.suspects[0].id, "fancymod");
+    }
+
+    #[test]
+    fn single_exception_frames_not_repeated() {
+        let log = "net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible!\n\tat net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:204)\n";
+        let r = analyze_crash(log, &[]);
+        let e = r.exception.expect("exception");
+        assert_eq!(e.frames.len(), 1);
     }
 }

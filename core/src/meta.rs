@@ -63,7 +63,10 @@ pub fn lenient_json(text: &str) -> Result<Value, String> {
 fn str_list(v: &Value) -> Vec<String> {
     match v {
         Value::String(s) => vec![s.clone()],
-        Value::Array(a) => a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect(),
+        Value::Array(a) => a
+            .iter()
+            .filter_map(|x| x.as_str().map(|s| s.to_string()))
+            .collect(),
         _ => vec![],
     }
 }
@@ -106,7 +109,11 @@ pub fn parse_fabric(text: &str) -> Result<Parsed, String> {
                 deps.push(Dep {
                     id: dep_id.clone(),
                     kind,
-                    range: if items.is_empty() { "*".into() } else { items.join(" || ") },
+                    range: if items.is_empty() {
+                        "*".into()
+                    } else {
+                        items.join(" || ")
+                    },
                     syntax: RangeSyntax::Fabric,
                     side: Side::Both,
                 });
@@ -122,7 +129,9 @@ pub fn parse_fabric(text: &str) -> Result<Parsed, String> {
                     let cfg = s(o.get("config"));
                     if !cfg.is_empty() {
                         let env = s(o.get("environment"));
-                        parsed.mixin_configs.push((cfg, if env == "*" { String::new() } else { env }));
+                        parsed
+                            .mixin_configs
+                            .push((cfg, if env == "*" { String::new() } else { env }));
                     }
                 }
                 _ => {}
@@ -174,7 +183,11 @@ fn quilt_versions(v: Option<&Value>) -> String {
     match v {
         None | Some(Value::Null) => "*".into(),
         Some(Value::String(s)) => s.clone(),
-        Some(Value::Array(a)) => a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(" || "),
+        Some(Value::Array(a)) => a
+            .iter()
+            .filter_map(|x| x.as_str())
+            .collect::<Vec<_>>()
+            .join(" || "),
         Some(Value::Object(o)) => {
             if let Some(any) = o.get("any") {
                 str_list(any).join(" || ")
@@ -189,7 +202,9 @@ fn quilt_versions(v: Option<&Value>) -> String {
 }
 
 fn quilt_deps(list: Option<&Value>, kind_required: DepKind, out: &mut Vec<Dep>) {
-    let Some(Value::Array(items)) = list else { return };
+    let Some(Value::Array(items)) = list else {
+        return;
+    };
     for item in items {
         match item {
             Value::String(id) => out.push(Dep {
@@ -206,7 +221,11 @@ fn quilt_deps(list: Option<&Value>, kind_required: DepKind, out: &mut Vec<Dep>) 
                 }
                 let id = s(o.get("id"));
                 let optional = o.get("optional").and_then(|b| b.as_bool()).unwrap_or(false);
-                let kind = if kind_required == DepKind::Required && optional { DepKind::Optional } else { kind_required };
+                let kind = if kind_required == DepKind::Required && optional {
+                    DepKind::Optional
+                } else {
+                    kind_required
+                };
                 out.push(Dep {
                     id: id.split(':').next_back().unwrap_or(&id).to_string(),
                     kind,
@@ -222,7 +241,9 @@ fn quilt_deps(list: Option<&Value>, kind_required: DepKind, out: &mut Vec<Dep>) 
 
 pub fn parse_quilt(text: &str) -> Result<Parsed, String> {
     let v = lenient_json(text)?;
-    let ql = v.get("quilt_loader").ok_or("quilt.mod.json has no quilt_loader")?;
+    let ql = v
+        .get("quilt_loader")
+        .ok_or("quilt.mod.json has no quilt_loader")?;
     let id = s(ql.get("id"));
     if id.is_empty() {
         return Err("quilt.mod.json has no id".into());
@@ -248,7 +269,11 @@ pub fn parse_quilt(text: &str) -> Result<Parsed, String> {
         parsed.nested_jars.push(j);
     }
     let meta = ql.get("metadata");
-    let env = v.get("minecraft").and_then(|m| m.get("environment")).map(|e| s(Some(e))).unwrap_or_default();
+    let env = v
+        .get("minecraft")
+        .and_then(|m| m.get("environment"))
+        .map(|e| s(Some(e)))
+        .unwrap_or_default();
     parsed.mods.push(ModInfo {
         name: non_empty(s(meta.and_then(|m| m.get("name"))), &id),
         version: s(ql.get("version")),
@@ -267,9 +292,17 @@ pub fn parse_quilt(text: &str) -> Result<Parsed, String> {
 
 /// `neoforge_file`: the file was `META-INF/neoforge.mods.toml`. `jar_version`: MANIFEST `Implementation-Version`, for
 /// `${file.jarVersion}`.
-pub fn parse_mods_toml(text: &str, neoforge_file: bool, jar_version: &str) -> Result<Parsed, String> {
-    let t: toml::Table = toml::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| e.message().to_string())?;
-    let mods = t.get("mods").and_then(|m| m.as_array()).ok_or("mods.toml has no [[mods]]")?;
+pub fn parse_mods_toml(
+    text: &str,
+    neoforge_file: bool,
+    jar_version: &str,
+) -> Result<Parsed, String> {
+    let t: toml::Table =
+        toml::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| e.message().to_string())?;
+    let mods = t
+        .get("mods")
+        .and_then(|m| m.as_array())
+        .ok_or("mods.toml has no [[mods]]")?;
     let deps_table = t.get("dependencies").and_then(|d| d.as_table());
     // Which loader: the file name says NeoForge; otherwise a dependency on `neoforge` does (NeoForge 20.2–20.4 still
     // used mods.toml).
@@ -278,32 +311,62 @@ pub fn parse_mods_toml(text: &str, neoforge_file: bool, jar_version: &str) -> Re
         if let Some(dt) = deps_table {
             for (_, list) in dt {
                 if let Some(arr) = list.as_array() {
-                    if arr.iter().any(|d| d.get("modId").and_then(|x| x.as_str()) == Some("neoforge")) {
+                    if arr
+                        .iter()
+                        .any(|d| d.get("modId").and_then(|x| x.as_str()) == Some("neoforge"))
+                    {
                         neoforge = true;
                     }
                 }
             }
         }
     }
-    let loader = if neoforge { Loader::NeoForge } else { Loader::Forge };
+    let loader = if neoforge {
+        Loader::NeoForge
+    } else {
+        Loader::Forge
+    };
     let mut parsed = Parsed::default();
     for m in mods {
-        let id = m.get("modId").and_then(|x| x.as_str()).unwrap_or("").to_string();
+        let id = m
+            .get("modId")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string();
         if id.is_empty() {
             continue;
         }
-        let mut version = m.get("version").and_then(|x| x.as_str()).unwrap_or("").to_string();
+        let mut version = m
+            .get("version")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string();
         if version.contains("${file.jarVersion}") {
-            version = if jar_version.is_empty() { String::new() } else { version.replace("${file.jarVersion}", jar_version) };
+            version = if jar_version.is_empty() {
+                String::new()
+            } else {
+                version.replace("${file.jarVersion}", jar_version)
+            };
         }
         let mut deps = Vec::new();
-        if let Some(list) = deps_table.and_then(|d| d.get(&id)).and_then(|l| l.as_array()) {
+        if let Some(list) = deps_table
+            .and_then(|d| d.get(&id))
+            .and_then(|l| l.as_array())
+        {
             for d in list {
-                let dep_id = d.get("modId").and_then(|x| x.as_str()).unwrap_or("").to_string();
+                let dep_id = d
+                    .get("modId")
+                    .and_then(|x| x.as_str())
+                    .unwrap_or("")
+                    .to_string();
                 if dep_id.is_empty() {
                     continue;
                 }
-                let kind = match d.get("type").and_then(|x| x.as_str()).map(|x| x.to_ascii_lowercase()) {
+                let kind = match d
+                    .get("type")
+                    .and_then(|x| x.as_str())
+                    .map(|x| x.to_ascii_lowercase())
+                {
                     Some(t) if t == "required" => DepKind::Required,
                     Some(t) if t == "optional" => DepKind::Optional,
                     Some(t) if t == "incompatible" => DepKind::Incompatible,
@@ -314,23 +377,46 @@ pub fn parse_mods_toml(text: &str, neoforge_file: bool, jar_version: &str) -> Re
                         _ => DepKind::Required,
                     },
                 };
-                let side = d.get("side").and_then(|x| x.as_str()).map(side_from).unwrap_or_default();
+                let side = d
+                    .get("side")
+                    .and_then(|x| x.as_str())
+                    .map(side_from)
+                    .unwrap_or_default();
                 deps.push(Dep {
                     id: dep_id,
                     kind,
-                    range: d.get("versionRange").and_then(|x| x.as_str()).unwrap_or("*").to_string(),
+                    range: d
+                        .get("versionRange")
+                        .and_then(|x| x.as_str())
+                        .unwrap_or("*")
+                        .to_string(),
                     syntax: RangeSyntax::Maven,
                     side,
                 });
             }
         }
-        let client_only = t.get("clientSideOnly").and_then(|x| x.as_bool()).unwrap_or(false)
-            || m.get("clientSideOnly").and_then(|x| x.as_bool()).unwrap_or(false);
+        let client_only = t
+            .get("clientSideOnly")
+            .and_then(|x| x.as_bool())
+            .unwrap_or(false)
+            || m.get("clientSideOnly")
+                .and_then(|x| x.as_bool())
+                .unwrap_or(false);
         parsed.mods.push(ModInfo {
-            name: non_empty(m.get("displayName").and_then(|x| x.as_str()).unwrap_or("").to_string(), &id),
+            name: non_empty(
+                m.get("displayName")
+                    .and_then(|x| x.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+                &id,
+            ),
             version,
             loader,
-            side: if client_only { Side::Client } else { Side::Both },
+            side: if client_only {
+                Side::Client
+            } else {
+                Side::Both
+            },
             deps,
             provides: vec![],
             bundled_by: None,
@@ -353,7 +439,9 @@ pub fn parse_mods_toml(text: &str, neoforge_file: bool, jar_version: &str) -> Re
 
 /// `META-INF/jarjar/metadata.json`: the jars Forge/NeoForge JarJar bundles.
 pub fn parse_jarjar(text: &str) -> Vec<String> {
-    let Ok(v) = lenient_json(text) else { return vec![] };
+    let Ok(v) = lenient_json(text) else {
+        return vec![];
+    };
     let mut out = Vec::new();
     if let Some(Value::Array(jars)) = v.get("jars") {
         for j in jars {
@@ -377,7 +465,13 @@ pub fn parse_plexus(text: &str) -> Result<Parsed, String> {
     let mut deps = Vec::new();
     let mc = str_list(v.get("minecraft").unwrap_or(&Value::Null));
     if !mc.is_empty() {
-        deps.push(Dep { id: "minecraft".into(), kind: DepKind::Required, range: mc.join(" || "), syntax: RangeSyntax::Fabric, side: Side::Both });
+        deps.push(Dep {
+            id: "minecraft".into(),
+            kind: DepKind::Required,
+            range: mc.join(" || "),
+            syntax: RangeSyntax::Fabric,
+            side: Side::Both,
+        });
     }
     if let Some(Value::Object(map)) = v.get("depends") {
         for (dep_id, range) in map {
@@ -385,7 +479,11 @@ pub fn parse_plexus(text: &str) -> Result<Parsed, String> {
             deps.push(Dep {
                 id: dep_id.clone(),
                 kind: DepKind::Required,
-                range: if items.is_empty() { "*".into() } else { items.join(" || ") },
+                range: if items.is_empty() {
+                    "*".into()
+                } else {
+                    items.join(" || ")
+                },
                 syntax: RangeSyntax::Fabric,
                 side: Side::Both,
             });
