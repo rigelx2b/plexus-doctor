@@ -44,7 +44,9 @@ cargo run --example check -- --crash crash.txt  # read a crash report
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The Galmuri11 font is under the SIL Open Font License (`web/fonts/Galmuri-OFL.md`).
+MIT, see [LICENSE](LICENSE). The Plexus name and logo are not covered by the MIT License.
+The Galmuri11 font is under the SIL Open Font License (`web/fonts/Galmuri-OFL.md`). Other third-party parts are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
 
 ---
