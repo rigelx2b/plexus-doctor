@@ -1,5 +1,5 @@
 {
- "_comment": "Real mod jars that their authors publish on Maven Central. scripts/fetch-fixtures.sh downloads them into tests/cache/mods (never committed). The Modrinth CDN is not reachable from the build machine; Modrinth jars are tested in the browser.",
+ "_comment": "Real mod jars that their authors publish on Maven Central. scripts/fetch-fixtures.sh downloads them into tests/cache/mods (never committed). Jars from Modrinth are not listed here; test those in the browser.",
  "mods": [
   {
    "file": "adventure-platform-fabric-5.10.0.jar",

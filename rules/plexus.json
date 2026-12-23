@@ -1,5 +1,5 @@
 {
-  "_comment": "What Plexus Mod Loader runs, per Minecraft version. Source: the public support table on plexusmc.net (\"What runs today\") and docs/COMPATIBILITY.md in the Plexus repository. yes = supported, limited = runs with limitations, no = not supported. Update this file when Plexus adds a version.",
+  "_comment": "What Plexus Mod Loader runs, per Minecraft version. Source: the support table on plexusmc.net (\"What runs today\"). yes = supported, limited = runs with limitations, no = not supported. Update this file when Plexus adds a version.",
   "site": "https://plexusmc.net",
   "download": "https://plexusmc.net/download/",
   "compatibility": "https://plexusmc.net/docs/reference/compatibility/",
